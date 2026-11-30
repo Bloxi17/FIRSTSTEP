@@ -1,0 +1,1369 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Interactive 3D &amp; Gen Z Concept Lab | First Step School</title>
+  <meta name="theme-color" content="#112921">
+  <link rel="icon" href="img/favicon.ico" sizes="any">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-cream: #F6F4EE;
+      --bg-stone: #ECE8DD;
+      --bg-surface: #FCFBF7;
+      --hunter-darkest: #0A1B15;
+      --hunter-primary: #112921;
+      --hunter-surface: #1A3A2F;
+      --pine-ink: #1A201D;
+      --text-muted: #4C5752;
+      --brass-accent: #B8946E;
+      --brass-glow: #D6B795;
+      --brass-deep: #765836;
+      --brass-soft: #F2ECE0;
+      --border-line: #DBD5C6;
+      --border-strong: #C5BEB0;
+
+      --font-serif: 'Crimson Pro', Georgia, serif;
+      --font-sans: 'DM Sans', system-ui, -apple-system, sans-serif;
+
+      /* Curated Motion Tokens */
+      --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+      --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+      --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html {
+      font-size: 16px;
+      scroll-behavior: smooth;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-text-size-adjust: 100%;
+      overscroll-behavior-x: none;
+    }
+
+    body {
+      font-family: var(--font-sans);
+      background-color: var(--bg-cream);
+      color: var(--pine-ink);
+      line-height: 1.6;
+      overflow-x: clip;
+      padding-bottom: calc(116px + env(safe-area-inset-bottom, 0px));
+    }
+
+    /* Subtle fixed archival paper-grain texture (never on scroll container) */
+    .paper-grain-overlay {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 40;
+      opacity: 0.03;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    }
+
+    button, a, [role="button"], .wing-tab-btn, .dock-icon-btn {
+      touch-action: manipulation;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 1220px;
+      margin-inline: auto;
+      padding-inline: 24px;
+    }
+
+    /* Top Preview Bar */
+    .preview-header-wrap {
+      position: sticky;
+      top: calc(12px + env(safe-area-inset-top, 0px));
+      z-index: 60;
+      padding-inline: 16px;
+      margin-top: 12px;
+      pointer-events: none;
+    }
+    .preview-pill-nav {
+      pointer-events: auto;
+      max-width: 1060px;
+      margin-inline: auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 8px 10px 8px 16px;
+      border-radius: 9999px;
+      background: rgba(246, 244, 238, 0.88);
+      backdrop-filter: blur(20px) saturate(160%);
+      -webkit-backdrop-filter: blur(20px) saturate(160%);
+      border: 1px solid rgba(17, 41, 33, 0.14);
+      box-shadow: 0 12px 30px -10px rgba(17, 41, 33, 0.14);
+    }
+    .nav-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: var(--hunter-primary);
+    }
+    .nav-brand img {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      border: 1px solid rgba(184, 148, 110, 0.5);
+      background: #fff;
+      object-fit: contain;
+    }
+    .nav-brand strong {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 700;
+      display: block;
+      line-height: 1.05;
+    }
+    .nav-brand span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-deep);
+      font-weight: 700;
+    }
+    .nav-right-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .kbd-trigger-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--hunter-primary);
+      padding: 7px 14px;
+      border-radius: 9999px;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      min-height: 38px;
+    }
+    .kbd-chip {
+      font-size: 0.7rem;
+      background: var(--bg-stone);
+      border: 1px solid var(--border-strong);
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .back-main-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--hunter-primary);
+      color: var(--bg-cream);
+      text-decoration: none;
+      font-size: 0.82rem;
+      font-weight: 600;
+      padding: 8px 16px;
+      border-radius: 9999px;
+      min-height: 38px;
+    }
+
+    /* Section Architecture */
+    .lab-section {
+      padding: 76px 0;
+      position: relative;
+    }
+    .lab-section.alt-stone {
+      background: var(--bg-stone);
+      border-top: 1px solid var(--border-line);
+      border-bottom: 1px solid var(--border-line);
+    }
+    .lab-section.dark-anchor {
+      background: linear-gradient(155deg, var(--hunter-primary) 0%, var(--hunter-darkest) 100%);
+      color: var(--bg-cream);
+      border-top: 2px solid rgba(184, 148, 110, 0.4);
+      border-bottom: 2px solid rgba(184, 148, 110, 0.4);
+    }
+
+    .eyebrow-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      padding: 5px 14px;
+      border-radius: 9999px;
+      background: var(--brass-soft);
+      border: 1px solid rgba(184, 148, 110, 0.45);
+      color: var(--brass-deep);
+      margin-bottom: 14px;
+    }
+    .dark-anchor .eyebrow-badge {
+      background: rgba(184, 148, 110, 0.18);
+      color: var(--brass-glow);
+      border-color: rgba(184, 148, 110, 0.42);
+    }
+
+    .section-heading {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 3.8vw, 3rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.08;
+      color: var(--hunter-primary);
+      margin-bottom: 10px;
+    }
+    .dark-anchor .section-heading { color: var(--bg-cream); }
+    .section-lead {
+      font-size: 1rem;
+      color: var(--text-muted);
+      max-width: 60ch;
+      margin-bottom: 34px;
+    }
+    .dark-anchor .section-lead { color: #D3CEC2; }
+
+    /* ======================================================================
+       1. HERO: INLINE EDITORIAL PHOTO PILLS + DOUBLE-BEZEL 3D SPECULAR PLAQUE
+       ====================================================================== */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .editorial-display-h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.35rem, 4.9vw, 4.15rem);
+      font-weight: 700;
+      line-height: 1.06;
+      letter-spacing: -0.025em;
+      color: var(--hunter-primary);
+      margin-bottom: 20px;
+      font-optical-sizing: auto;
+    }
+    .editorial-display-h1 em {
+      font-style: italic;
+      color: var(--brass-deep);
+    }
+    .inline-photo-pill {
+      display: inline-block;
+      width: clamp(68px, 7vw, 98px);
+      height: clamp(32px, 3.4vw, 46px);
+      border-radius: 9999px;
+      vertical-align: middle;
+      background-size: cover;
+      background-position: center;
+      border: 2px solid var(--brass-accent);
+      box-shadow: 0 4px 12px rgba(17, 41, 33, 0.16);
+      margin: 0 4px;
+      transition: transform 220ms var(--ease-out), width 260ms var(--ease-out);
+    }
+    @media (hover: hover) and (pointer: fine) {
+      .inline-photo-pill:hover {
+        transform: scale(1.12) rotate(-2deg);
+      }
+    }
+
+    /* Button-in-Button CTA Architecture */
+    .cta-row {
+      display: flex;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 26px;
+    }
+    .btn-island {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      padding: 7px 8px 7px 22px;
+      border-radius: 9999px;
+      background: var(--hunter-primary);
+      color: var(--bg-cream);
+      border: 1.5px solid var(--hunter-primary);
+      font-family: var(--font-sans);
+      font-size: 0.94rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      min-height: 50px;
+      transition: transform 160ms var(--ease-out), background-color 200ms ease, box-shadow 200ms ease;
+    }
+    .btn-island .btn-badge-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--brass-accent);
+      color: var(--hunter-darkest);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 220ms var(--ease-out), background-color 200ms ease;
+    }
+    .btn-island.secondary {
+      background: var(--bg-surface);
+      color: var(--hunter-primary);
+      border-color: var(--border-strong);
+    }
+    .btn-island.secondary .btn-badge-circle {
+      background: var(--bg-stone);
+      color: var(--hunter-primary);
+    }
+    .btn-island:active { transform: scale(0.97); }
+    @media (hover: hover) and (pointer: fine) {
+      .btn-island:hover { box-shadow: 0 14px 28px -10px rgba(17, 41, 33, 0.25); }
+      .btn-island:hover .btn-badge-circle {
+        transform: translate(2px, -2px) scale(1.07);
+      }
+    }
+
+    /* Double-Bezel Nested Shell + 3D Spring Specular Card */
+    .double-bezel-outer {
+      padding: 7px;
+      border-radius: 30px;
+      background: rgba(17, 41, 33, 0.055);
+      border: 1px solid rgba(17, 41, 33, 0.1);
+      box-shadow: 0 24px 48px -16px rgba(17, 41, 33, 0.16);
+      perspective: 900px;
+    }
+    .specular-3d-plaque {
+      position: relative;
+      border-radius: 23px;
+      overflow: hidden;
+      background: var(--hunter-primary);
+      aspect-ratio: 4 / 3;
+      transform-style: preserve-3d;
+      will-change: transform;
+      border: 1px solid rgba(184, 148, 110, 0.45);
+      box-shadow: inset 0 1px 1px rgba(255, 255, 255, 0.18);
+    }
+    .specular-3d-plaque img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .specular-glint-layer {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 40%), rgba(214, 183, 149, 0.34), transparent 62%);
+      opacity: 0;
+      transition: opacity 220ms ease-out;
+      mix-blend-mode: screen;
+    }
+    .specular-3d-plaque.tilting .specular-glint-layer { opacity: 1; }
+    .plaque-overlay-caption {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      padding: 20px;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 27, 21, 0.88) 100%);
+      color: var(--bg-cream);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      transform: translateZ(20px);
+    }
+    .plaque-overlay-caption span {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-glow);
+      font-weight: 700;
+      display: block;
+    }
+    .plaque-overlay-caption strong {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 700;
+    }
+    .plaque-pill-tag {
+      background: rgba(246, 244, 238, 0.94);
+      color: var(--hunter-primary);
+      padding: 6px 12px;
+      border-radius: 12px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.22);
+    }
+
+    /* ======================================================================
+       2. SHARED SLIDING PILL GLIDER + 2px BLUR-MASKED CROSSFADE
+       ====================================================================== */
+    .glider-tabs-wrap {
+      position: relative;
+      display: inline-flex;
+      gap: 4px;
+      padding: 6px;
+      background: var(--bg-cream);
+      border: 1px solid var(--border-strong);
+      border-radius: 9999px;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+      margin-bottom: 24px;
+    }
+    .glider-tabs-wrap::-webkit-scrollbar { display: none; }
+    .tab-glider-pill {
+      position: absolute;
+      top: 6px;
+      left: 0;
+      height: calc(100% - 12px);
+      background: var(--hunter-primary);
+      border-radius: 9999px;
+      transition: transform 260ms var(--ease-out), width 260ms var(--ease-out);
+      z-index: 1;
+      pointer-events: none;
+    }
+    .wing-tab-btn {
+      position: relative;
+      z-index: 2;
+      background: transparent;
+      border: none;
+      padding: 9px 18px;
+      border-radius: 9999px;
+      font-family: var(--font-sans);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--hunter-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 180ms ease;
+    }
+    .wing-tab-btn.active { color: var(--bg-cream); }
+
+    .blur-stage-card {
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-line);
+      border-radius: 22px;
+      padding: 32px;
+      box-shadow: 0 14px 32px -12px rgba(17, 41, 33, 0.1);
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 28px;
+      align-items: center;
+      transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out), filter 180ms ease;
+    }
+    .blur-stage-card.is-swapping {
+      opacity: 0.35;
+      transform: scale(0.985);
+      filter: blur(2.5px);
+    }
+    .blur-stage-photo {
+      border-radius: 16px;
+      overflow: hidden;
+      aspect-ratio: 16 / 10;
+      border: 1px solid var(--border-line);
+    }
+    .blur-stage-photo img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .blur-stage-body h3 {
+      font-family: var(--font-serif);
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--hunter-primary);
+      margin-bottom: 10px;
+    }
+    .blur-stage-body p { color: var(--text-muted); margin-bottom: 16px; }
+    .spec-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .spec-chips span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 4px 12px;
+      border-radius: 9999px;
+      background: var(--bg-stone);
+      color: var(--hunter-primary);
+    }
+
+    /* ======================================================================
+       3. 3D SWIPEABLE MEMORY DECK (1:1 Pointer Drag + Momentum + Rubberband)
+       ====================================================================== */
+    .deck-split-grid {
+      display: grid;
+      grid-template-columns: 0.9fr 1.1fr;
+      gap: 44px;
+      align-items: center;
+    }
+    .card-deck-stage {
+      position: relative;
+      height: 390px;
+      perspective: 1100px;
+      touch-action: pan-y;
+    }
+    .deck-card {
+      position: absolute;
+      inset: 0;
+      border-radius: 26px;
+      overflow: hidden;
+      background: var(--hunter-darkest);
+      border: 1.5px solid rgba(184, 148, 110, 0.45);
+      box-shadow: 0 22px 44px -14px rgba(10, 27, 21, 0.35);
+      cursor: grab;
+      will-change: transform, opacity;
+      transition: transform 380ms var(--ease-out), opacity 280ms ease;
+    }
+    .deck-card.is-dragging { cursor: grabbing; transition: none; }
+    .deck-card img { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+    .deck-card-caption {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      padding: 22px;
+      background: linear-gradient(180deg, transparent 0%, rgba(10, 27, 21, 0.92) 100%);
+      color: var(--bg-cream);
+      pointer-events: none;
+    }
+    .deck-card-caption span {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-glow);
+    }
+    .deck-card-caption h4 {
+      font-family: var(--font-serif);
+      font-size: 1.45rem;
+      font-weight: 700;
+    }
+    .deck-controls {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      align-items: center;
+    }
+    .circle-arrow-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--hunter-primary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 140ms var(--ease-out), background-color 160ms ease;
+    }
+    .circle-arrow-btn:active { transform: scale(0.93); }
+    .deck-counter { font-size: 0.86rem; font-weight: 700; color: var(--text-muted); margin-left: 6px; }
+
+    /* ======================================================================
+       4. 3D LAYERED CAMPUS DIORAMA (Z-Depth Explorer + Scroll View Scale)
+       ====================================================================== */
+    .diorama-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      perspective: 1100px;
+    }
+    .diorama-wing-card {
+      position: relative;
+      border-radius: 22px;
+      padding: 22px;
+      min-height: 290px;
+      background: rgba(252, 251, 247, 0.06);
+      border: 1px solid rgba(184, 148, 110, 0.34);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      overflow: hidden;
+      cursor: pointer;
+      text-align: left;
+      color: var(--bg-cream);
+      transform-style: preserve-3d;
+      transition: transform 320ms var(--ease-out), opacity 240ms ease, border-color 220ms ease;
+    }
+    .diorama-wing-card img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      opacity: 0.42;
+      transition: transform 450ms var(--ease-out), opacity 240ms ease;
+    }
+    .diorama-wing-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(10, 27, 21, 0.25) 0%, rgba(10, 27, 21, 0.94) 100%);
+    }
+    .diorama-content { position: relative; z-index: 2; transform: translateZ(18px); }
+    .diorama-content span {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brass-glow);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 4px;
+    }
+    .diorama-content h3 {
+      font-family: var(--font-serif);
+      font-size: 1.38rem;
+      margin-bottom: 6px;
+    }
+    .diorama-content p { font-size: 0.84rem; color: #D3CEC2; line-height: 1.45; }
+    .diorama-wing-card.selected {
+      transform: translateY(-10px) scale(1.03);
+      border-color: var(--brass-accent);
+      box-shadow: 0 24px 44px -12px rgba(0, 0, 0, 0.55);
+    }
+    .diorama-wing-card.selected img { opacity: 0.72; transform: scale(1.06); }
+    .diorama-wing-card.dimmed { opacity: 0.62; transform: scale(0.97); }
+
+    /* Scroll-driven CSS view() subtle card entrance where supported */
+    @supports (animation-timeline: view()) {
+      @media (prefers-reduced-motion: no-preference) {
+        .scroll-view-card {
+          animation: scrollDepthReveal linear both;
+          animation-timeline: view();
+          animation-range: entry 0% cover 34%;
+        }
+        @keyframes scrollDepthReveal {
+          from { opacity: 0.35; transform: scale(0.94) translateY(24px); }
+          to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+      }
+    }
+
+    /* ======================================================================
+       5. CELEBRATORY DELIGHT MOMENT (SVG Draw + Muted Brass Confetti)
+       ====================================================================== */
+    .celebration-card {
+      position: relative;
+      overflow: hidden;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--border-line);
+      border-radius: 24px;
+      padding: 36px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 28px;
+      align-items: center;
+      box-shadow: 0 16px 36px -14px rgba(17, 41, 33, 0.12);
+    }
+    #confettiCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 3;
+    }
+    .check-badge-ring {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #E9F3EE;
+      border: 1.5px solid #9EC3B0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--hunter-primary);
+      margin-bottom: 12px;
+    }
+    .check-path {
+      stroke-dasharray: 40;
+      stroke-dashoffset: 40;
+      transition: stroke-dashoffset 420ms var(--ease-out);
+    }
+    .celebration-card.celebrated .check-path { stroke-dashoffset: 0; }
+
+    /* ======================================================================
+       6. FLOATING MACOS-STYLE NEIGHBOR MAGNIFYING DOCK + COMMAND PALETTE
+       ====================================================================== */
+    .dock-float-wrap {
+      position: fixed;
+      bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 70;
+      max-width: calc(100% - 20px);
+    }
+    .mag-dock {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      padding: 8px 12px;
+      border-radius: 9999px;
+      background: rgba(17, 41, 33, 0.94);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      border: 1px solid rgba(184, 148, 110, 0.48);
+      box-shadow: 0 18px 42px -10px rgba(10, 27, 21, 0.52);
+    }
+    .dock-icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      padding: 9px 14px;
+      min-height: 40px;
+      border-radius: 9999px;
+      background: transparent;
+      border: none;
+      color: var(--bg-cream);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transform-origin: bottom center;
+      transition: transform 180ms var(--ease-out), background-color 180ms ease;
+    }
+    .dock-icon-btn.accent {
+      background: linear-gradient(135deg, var(--brass-accent), #9F7B56);
+      color: var(--hunter-darkest);
+      font-weight: 700;
+    }
+    .dock-icon-btn:active { transform: scale(0.95); }
+
+    /* Command Palette Modal (Keyboard-initiated: ZERO animation per skill rules) */
+    .cmd-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: rgba(10, 27, 21, 0.65);
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 14vh 16px 24px;
+    }
+    .cmd-backdrop.open { display: flex; }
+    .cmd-dialog {
+      width: 100%;
+      max-width: 540px;
+      background: var(--bg-surface);
+      border: 1.5px solid var(--brass-accent);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 28px 60px rgba(10, 27, 21, 0.42);
+    }
+    .cmd-input-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border-line);
+    }
+    .cmd-input-row input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 16px;
+      color: var(--pine-ink);
+      font-family: var(--font-sans);
+    }
+    .cmd-list { max-height: 300px; overflow-y: auto; padding: 8px; }
+    .cmd-option {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: none;
+      background: transparent;
+      color: var(--hunter-primary);
+      font-family: var(--font-sans);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .cmd-option:hover, .cmd-option:focus-visible { background: var(--bg-stone); outline: none; }
+    .cmd-option span { font-size: 0.76rem; color: var(--brass-deep); font-weight: 700; }
+
+    /* Mobile Responsiveness */
+    @media (max-width: 960px) {
+      .hero-grid, .blur-stage-card, .deck-split-grid, .celebration-card { grid-template-columns: 1fr; }
+      .diorama-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 640px) {
+      .wrap { padding-inline: 16px; }
+      .lab-section { padding: 52px 0; }
+      .diorama-grid { grid-template-columns: 1fr; }
+      .card-deck-stage { height: 320px; }
+      .dock-icon-btn span.hide-sm { display: none; }
+      .kbd-trigger-btn .kbd-chip { display: none; }
+      .btn-island { width: 100%; justify-content: space-between; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      .specular-3d-plaque, .deck-card, .diorama-wing-card, .dock-icon-btn, .tab-glider-pill, .blur-stage-card {
+        transition: opacity 180ms ease, background-color 180ms ease;
+        transform: none !important;
+        filter: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
+
+  <header class="preview-header-wrap">
+    <nav class="preview-pill-nav" aria-label="Concept Preview Bar">
+      <a href="#top" class="nav-brand">
+        <img src="img/logo.png" alt="First Step School Crest">
+        <div>
+          <strong>First Step · 3D Lab</strong>
+          <span>Interactive Concept Preview</span>
+        </div>
+      </a>
+      <div class="nav-right-actions">
+        <button type="button" class="kbd-trigger-btn" id="openCmdBtn">
+          <span>Search</span>
+          <kbd class="kbd-chip">Ctrl K</kbd>
+        </button>
+        <a href="/" class="back-main-btn">Live Site →</a>
+      </div>
+    </nav>
+  </header>
+
+  <main id="mainPreview">
+    <!-- 1. HERO: INLINE PHOTO PILLS + DOUBLE-BEZEL 3D SPECULAR PLAQUE -->
+    <section class="lab-section" id="sec-hero">
+      <div class="wrap hero-grid">
+        <div>
+          <span class="eyebrow-badge">1 · Double-Bezel + Specular 3D + Inline Type</span>
+          <h1 class="editorial-display-h1">
+            Scholarly <span class="inline-photo-pill" style="background-image:url('img/building.jpg');" aria-hidden="true"></span> Heritage meets
+            <em>Living</em> <span class="inline-photo-pill" style="background-image:url('img/facility-robotics.jpg');" aria-hidden="true"></span> Interaction.
+          </h1>
+          <p class="section-lead" style="margin-bottom:0;">
+            Move your cursor over the campus plaque to feel spring-damped 3D depth with a subtle Muted Brass glint (`#B8946E`) wrapped inside a concentric Double-Bezel frame.
+          </p>
+          <div class="cta-row">
+            <a href="/#admissions" class="btn-island">
+              <span>Apply for Admission</span>
+              <span class="btn-badge-circle" aria-hidden="true">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M9 7h8v8"/></svg>
+              </span>
+            </a>
+            <a href="#sec-deck" class="btn-island secondary">
+              <span>Try 3D Card Deck</span>
+              <span class="btn-badge-circle" aria-hidden="true">↓</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="double-bezel-outer">
+          <div class="specular-3d-plaque" id="heroSpecularPlaque">
+            <img src="img/building.jpg" alt="First Step Senior Secondary School campus">
+            <div class="specular-glint-layer"></div>
+            <div class="plaque-overlay-caption">
+              <div>
+                <span>Khapa Bhat Road · Chhindwara</span>
+                <strong>Est. 1992 · CBSE Wings</strong>
+              </div>
+              <div class="plaque-pill-tag">3D Spring Tilt</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. GLIDING CAPSULE TABS + 2PX BLUR-MASKED CROSSFADE -->
+    <section class="lab-section alt-stone" id="sec-glider">
+      <div class="wrap">
+        <span class="eyebrow-badge">2 · Shared Gliding Tab Pill + Blur-Masked State Switch</span>
+        <h2 class="section-heading">Fluid Wing Switcher</h2>
+        <p class="section-lead">Instead of flat instant swaps, the active Deep Hunter Green capsule physically glides across tabs while content crossfades through a 2.5px focus bridge.</p>
+
+        <div class="glider-tabs-wrap" id="wingTabs" role="tablist">
+          <div class="tab-glider-pill" id="tabGliderPill"></div>
+          <button type="button" class="wing-tab-btn active" data-wing="computer" role="tab" aria-selected="true">Computer Lab</button>
+          <button type="button" class="wing-tab-btn" data-wing="smart" role="tab" aria-selected="false">Smart Classrooms</button>
+          <button type="button" class="wing-tab-btn" data-wing="science" role="tab" aria-selected="false">Science Labs</button>
+          <button type="button" class="wing-tab-btn" data-wing="library" role="tab" aria-selected="false">Literary Library</button>
+        </div>
+
+        <div class="blur-stage-card" id="blurStageCard">
+          <div class="blur-stage-photo">
+            <img id="stageImg" src="img/facility-robotics.jpg" alt="Modern Computer Lab">
+          </div>
+          <div class="blur-stage-body">
+            <span class="eyebrow-badge" id="stageBadge" style="margin-bottom:10px;">Technology Wing</span>
+            <h3 id="stageTitle">Modern Computer Laboratory</h3>
+            <p id="stageDesc">Air-conditioned 50+ workstation computing center with 1:1 student terminals, fiber internet, and structured IT education from Primary to Senior Secondary.</p>
+            <div class="spec-chips" id="stageSpecs">
+              <span>1:1 Systems</span><span>High-Speed Fiber</span><span>CBSE Practical Ready</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. INTERACTIVE 3D SWIPEABLE CAMPUS DECK -->
+    <section class="lab-section" id="sec-deck">
+      <div class="wrap deck-split-grid">
+        <div>
+          <span class="eyebrow-badge">3 · 1:1 Pointer Drag + Momentum Projection</span>
+          <h2 class="section-heading">Swipeable 3D Campus Stack</h2>
+          <p class="section-lead" style="margin-bottom:14px;">
+            Drag or flick the top card left or right with your finger or mouse. Fast flicks project momentum to advance the stack; soft releases rubber-band smoothly home.
+          </p>
+          <div class="deck-controls">
+            <button type="button" class="circle-arrow-btn" id="deckPrevBtn" aria-label="Previous card">←</button>
+            <button type="button" class="circle-arrow-btn" id="deckNextBtn" aria-label="Next card">→</button>
+            <span class="deck-counter" id="deckCounter">1 / 5</span>
+          </div>
+        </div>
+
+        <div class="card-deck-stage" id="cardDeckStage"></div>
+      </div>
+    </section>
+
+    <!-- 4. DARK HUNTER GREEN 3D DIORAMA + SCROLL DEPTH -->
+    <section class="lab-section dark-anchor" id="sec-diorama">
+      <div class="wrap">
+        <span class="eyebrow-badge">4 · Z-Depth 3D Diorama + CSS Scroll Timeline</span>
+        <h2 class="section-heading">Interactive Campus Diorama</h2>
+        <p class="section-lead">Tap or hover any wing below to bring its plane forward in Z-space while receding adjacent wings.</p>
+
+        <div class="diorama-grid" id="dioramaGrid">
+          <button type="button" class="diorama-wing-card scroll-view-card selected" data-wing-card>
+            <img src="img/facility-robotics.jpg" alt="Computer Lab">
+            <div class="diorama-content">
+              <span>01 · Computing</span>
+              <h3>Computer Lab</h3>
+              <p>50+ dedicated desktops for programming &amp; CBSE IT sessions.</p>
+            </div>
+          </button>
+          <button type="button" class="diorama-wing-card scroll-view-card" data-wing-card>
+            <img src="img/facility-smartclass.jpg" alt="Smart Classrooms">
+            <div class="diorama-content">
+              <span>02 · Interactive</span>
+              <h3>Smart Classes</h3>
+              <p>4K digital boards transforming core concepts visually.</p>
+            </div>
+          </button>
+          <button type="button" class="diorama-wing-card scroll-view-card" data-wing-card>
+            <img src="img/facility-science.jpg" alt="Science Labs">
+            <div class="diorama-content">
+              <span>03 · Practical</span>
+              <h3>Science Labs</h3>
+              <p>CBSE standardized Physics, Chemistry &amp; Biology bays.</p>
+            </div>
+          </button>
+          <button type="button" class="diorama-wing-card scroll-view-card" data-wing-card>
+            <img src="img/facility-library.jpg" alt="Library">
+            <div class="diorama-content">
+              <span>04 · Research</span>
+              <h3>Literary Library</h3>
+              <p>Thousands of curated NCERT references &amp; periodicals.</p>
+            </div>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. CELEBRATORY DELIGHT BUDGET + COMMAND PALETTE PREVIEW -->
+    <section class="lab-section" id="sec-delight">
+      <div class="wrap">
+        <div class="celebration-card" id="celebrationCard">
+          <canvas id="confettiCanvas" aria-hidden="true"></canvas>
+          <div style="position:relative;z-index:2;">
+            <div class="check-badge-ring" aria-hidden="true">
+              <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <path class="check-path" d="M5 13l4 4L19 7"/>
+              </svg>
+            </div>
+            <span class="eyebrow-badge">5 · Rare Delight Moment (Success Feedback Only)</span>
+            <h2 class="section-heading" style="font-size:clamp(1.6rem, 3vw, 2.2rem);">Animated Confirmation Burst</h2>
+            <p class="section-lead" style="margin-bottom:0;">Reserved exclusively for rare high-joy states like submitting an Admission Enquiry or getting a verified TC match—muted brass &amp; forest green confetti paired with an SVG stroke check.</p>
+          </div>
+          <div style="position:relative;z-index:2;">
+            <button type="button" class="btn-island" id="triggerCelebrationBtn">
+              <span>Test Admission Success</span>
+              <span class="btn-badge-circle" aria-hidden="true">✓</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 6. GEN Z NEIGHBOR-MAGNIFYING DOCK -->
+  <aside class="dock-float-wrap" aria-label="Magnifying Interactive Dock">
+    <div class="mag-dock" id="magDock">
+      <a href="#sec-hero" class="dock-icon-btn"><span>3D Plaque</span></a>
+      <a href="#sec-glider" class="dock-icon-btn"><span>Glider</span></a>
+      <a href="#sec-deck" class="dock-icon-btn"><span>Swipe Deck</span></a>
+      <a href="#sec-diorama" class="dock-icon-btn"><span class="hide-sm">Diorama</span></a>
+      <button type="button" class="dock-icon-btn accent" id="dockSearchBtn">
+        <span>⌘K Search</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- Instant Command Palette (Zero open animation for 100+/day speed) -->
+  <div class="cmd-backdrop" id="cmdBackdrop" role="dialog" aria-modal="true" aria-label="Quick Command Search">
+    <div class="cmd-dialog">
+      <div class="cmd-input-row">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+        <input type="text" id="cmdSearchInput" placeholder="Jump to any live school page or preview section..." autocomplete="off">
+      </div>
+      <div class="cmd-list" id="cmdList"></div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+      var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      var canHover = window.matchMedia && window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+
+      /* 1. Spring-Damped 3D Specular Tilt */
+      var plaque = document.getElementById('heroSpecularPlaque');
+      if (plaque && canHover && !reduced) {
+        var curX = 0, curY = 0, tgtX = 0, tgtY = 0, raf = null;
+        function tickTilt() {
+          curX += (tgtX - curX) * 0.14;
+          curY += (tgtY - curY) * 0.14;
+          plaque.style.transform = 'rotateX(' + curX.toFixed(2) + 'deg) rotateY(' + curY.toFixed(2) + 'deg)';
+          if (Math.abs(tgtX - curX) > 0.02 || Math.abs(tgtY - curY) > 0.02) {
+            raf = requestAnimationFrame(tickTilt);
+          } else {
+            raf = null;
+          }
+        }
+        plaque.addEventListener('pointermove', function (e) {
+          var rect = plaque.getBoundingClientRect();
+          var px = (e.clientX - rect.left) / rect.width;
+          var py = (e.clientY - rect.top) / rect.height;
+          plaque.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+          plaque.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+          tgtX = (0.5 - py) * 11;
+          tgtY = (px - 0.5) * 11;
+          plaque.classList.add('tilting');
+          if (!raf) raf = requestAnimationFrame(tickTilt);
+        });
+        plaque.addEventListener('pointerleave', function () {
+          tgtX = 0; tgtY = 0;
+          plaque.classList.remove('tilting');
+          if (!raf) raf = requestAnimationFrame(tickTilt);
+        });
+      }
+
+      /* 2. Shared Gliding Pill Indicator + 2px Blur Crossfade */
+      var wingInfo = {
+        computer: {
+          img: 'img/facility-robotics.jpg', badge: 'Technology Wing',
+          title: 'Modern Computer Laboratory',
+          desc: 'Air-conditioned 50+ workstation computing center with 1:1 student terminals, fiber internet, and structured IT education from Primary to Senior Secondary.',
+          specs: ['1:1 Systems', 'High-Speed Fiber', 'CBSE Practical Ready']
+        },
+        smart: {
+          img: 'img/facility-smartclass.jpg', badge: 'Digital Pedagogy',
+          title: '4K Smart Classrooms',
+          desc: 'Interactive digital displays across classrooms transforming mathematics, physics, and literature into clear visual demonstrations.',
+          specs: ['4K Multi-Touch', 'Audio-Visual Modules', 'Active Recall']
+        },
+        science: {
+          img: 'img/facility-science.jpg', badge: 'Experimental Wing',
+          title: 'Composite Science Labs',
+          desc: 'Dedicated CBSE-compliant Physics, Chemistry, and Biology workstations equipped with optics, chemical safety stations, and apparatus.',
+          specs: ['Physics & Optics', 'Chemistry Titration', 'Biology Microscopy']
+        },
+        library: {
+          img: 'img/facility-library.jpg', badge: 'Quiet Study',
+          title: 'Literary Library & Archive',
+          desc: 'Over 5,000 NCERT guides, competitive preparation books, encyclopedias, periodicals, and calm reading tables.',
+          specs: ['5,000+ Titles', 'Board References', 'Daily Periodicals']
+        }
+      };
+
+      var wingTabs = document.getElementById('wingTabs');
+      var glider = document.getElementById('tabGliderPill');
+      var stageCard = document.getElementById('blurStageCard');
+      function moveGlider(btn) {
+        if (!btn || !glider) return;
+        glider.style.width = btn.offsetWidth + 'px';
+        glider.style.transform = 'translateX(' + btn.offsetLeft + 'px)';
+      }
+      if (wingTabs) {
+        var initBtn = wingTabs.querySelector('.wing-tab-btn.active');
+        setTimeout(function () { moveGlider(initBtn); }, 50);
+        window.addEventListener('resize', function () {
+          moveGlider(wingTabs.querySelector('.wing-tab-btn.active'));
+        });
+        wingTabs.querySelectorAll('.wing-tab-btn').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            wingTabs.querySelectorAll('.wing-tab-btn').forEach(function (b) {
+              b.classList.remove('active');
+              b.setAttribute('aria-selected', 'false');
+            });
+            btn.classList.add('active');
+            btn.setAttribute('aria-selected', 'true');
+            moveGlider(btn);
+
+            var data = wingInfo[btn.dataset.wing];
+            if (!data || !stageCard) return;
+            stageCard.classList.add('is-swapping');
+            setTimeout(function () {
+              document.getElementById('stageImg').src = data.img;
+              document.getElementById('stageBadge').textContent = data.badge;
+              document.getElementById('stageTitle').textContent = data.title;
+              document.getElementById('stageDesc').textContent = data.desc;
+              document.getElementById('stageSpecs').innerHTML = data.specs.map(function (s) {
+                return '<span>' + s + '</span>';
+              }).join('');
+              stageCard.classList.remove('is-swapping');
+            }, reduced ? 20 : 140);
+          });
+        });
+      }
+
+      /* 3. Swipeable 3D Campus Stack (Pointer Capture + Momentum + Rubberband) */
+      var cardsData = [
+        { img: 'img/building.jpg', tag: 'Campus Front', title: 'Main Heritage Building' },
+        { img: 'img/facility-robotics.jpg', tag: 'Digital Wing', title: 'Spacious Computer Lab' },
+        { img: 'img/facility-smartclass.jpg', tag: 'Classrooms', title: '4K Smart Class Boards' },
+        { img: 'img/facility-science.jpg', tag: 'Practical Bays', title: 'Physics, Chem & Bio Labs' },
+        { img: 'img/facility-library.jpg', tag: 'Knowledge Center', title: 'Quiet Literary Library' }
+      ];
+      var deckStage = document.getElementById('cardDeckStage');
+      var deckCounter = document.getElementById('deckCounter');
+      var deckIdx = 0;
+
+      function rubberband(d, dim) {
+        return (d * dim * 0.48) / (dim + 0.48 * Math.abs(d));
+      }
+
+      function renderDeck() {
+        if (!deckStage) return;
+        deckStage.innerHTML = '';
+        if (deckCounter) deckCounter.textContent = (deckIdx + 1) + ' / ' + cardsData.length;
+
+        for (var offset = 3; offset >= 0; offset--) {
+          var itemIdx = (deckIdx + offset) % cardsData.length;
+          var item = cardsData[itemIdx];
+          var card = document.createElement('div');
+          card.className = 'deck-card';
+          card.style.zIndex = 10 - offset;
+          card.style.opacity = offset > 2 ? '0.65' : '1';
+          card.style.transform = 'translate3d(0, ' + (offset * 12) + 'px, ' + (-offset * 28) + 'px) scale(' + (1 - offset * 0.05) + ') rotate(' + (offset % 2 ? -offset * 1.4 : offset * 1.2) + 'deg)';
+          card.innerHTML = '<img src="' + item.img + '" alt="' + item.title + '"><div class="deck-card-caption"><span>' + item.tag + '</span><h4>' + item.title + '</h4></div>';
+
+          if (offset === 0) attachDragHandlers(card);
+          deckStage.appendChild(card);
+        }
+      }
+
+      function attachDragHandlers(topCard) {
+        var startX = 0, lastX = 0, lastT = 0, vx = 0, dragging = false;
+        topCard.addEventListener('pointerdown', function (e) {
+          topCard.setPointerCapture(e.pointerId);
+          dragging = true;
+          startX = e.clientX;
+          lastX = e.clientX;
+          lastT = performance.now();
+          vx = 0;
+          topCard.classList.add('is-dragging');
+        });
+        topCard.addEventListener('pointermove', function (e) {
+          if (!dragging) return;
+          var now = performance.now();
+          var dt = Math.max(8, now - lastT);
+          vx = (e.clientX - lastX) / dt * 1000;
+          lastX = e.clientX;
+          lastT = now;
+          var dx = e.clientX - startX;
+          var damped = Math.abs(dx) > 120 ? (dx > 0 ? 120 + rubberband(dx - 120, 220) : -120 - rubberband(-dx - 120, 220)) : dx;
+          topCard.style.transform = 'translate3d(' + damped + 'px, ' + (Math.abs(damped) * 0.06) + 'px, 0) rotate(' + (damped * 0.045) + 'deg)';
+        });
+        function finishDrag(e) {
+          if (!dragging) return;
+          dragging = false;
+          topCard.classList.remove('is-dragging');
+          var dx = e.clientX - startX;
+          // Apple momentum projection: current + (v/1000)*0.99/(1-0.99)
+          var projected = dx + (vx / 1000) * 0.985 / 0.015;
+          if (Math.abs(projected) > 165 || Math.abs(dx) > 105) {
+            var dir = projected > 0 ? 1 : -1;
+            topCard.style.transform = 'translate3d(' + (dir * 420) + 'px, 24px, 0) rotate(' + (dir * 16) + 'deg)';
+            topCard.style.opacity = '0';
+            setTimeout(function () {
+              deckIdx = dir < 0 ? (deckIdx + 1) % cardsData.length : (deckIdx - 1 + cardsData.length) % cardsData.length;
+              renderDeck();
+            }, 200);
+          } else {
+            topCard.style.transform = 'translate3d(0,0,0) rotate(0deg)';
+          }
+        }
+        topCard.addEventListener('pointerup', finishDrag);
+        topCard.addEventListener('pointercancel', finishDrag);
+      }
+
+      document.getElementById('deckNextBtn').addEventListener('click', function () {
+        deckIdx = (deckIdx + 1) % cardsData.length;
+        renderDeck();
+      });
+      document.getElementById('deckPrevBtn').addEventListener('click', function () {
+        deckIdx = (deckIdx - 1 + cardsData.length) % cardsData.length;
+        renderDeck();
+      });
+      renderDeck();
+
+      /* 4. 3D Layered Diorama Focus */
+      var dioramaCards = document.querySelectorAll('[data-wing-card]');
+      function focusDiorama(target) {
+        dioramaCards.forEach(function (c) {
+          c.classList.toggle('selected', c === target);
+          c.classList.toggle('dimmed', c !== target);
+        });
+      }
+      dioramaCards.forEach(function (c) {
+        c.addEventListener('click', function () { focusDiorama(c); });
+        if (canHover) c.addEventListener('mouseenter', function () { focusDiorama(c); });
+      });
+
+      /* 5. Rare Celebration Brass Confetti + Checkmark Draw */
+      var celebBtn = document.getElementById('triggerCelebrationBtn');
+      var celebCard = document.getElementById('celebrationCard');
+      var confCanvas = document.getElementById('confettiCanvas');
+      if (celebBtn && celebCard && confCanvas) {
+        celebBtn.addEventListener('click', function () {
+          celebCard.classList.remove('celebrated');
+          void celebCard.offsetWidth;
+          celebCard.classList.add('celebrated');
+          if (reduced) return;
+
+          var ctx = confCanvas.getContext('2d');
+          var rect = celebCard.getBoundingClientRect();
+          confCanvas.width = rect.width;
+          confCanvas.height = rect.height;
+          var colors = ['#B8946E', '#112921', '#D6B795', '#2D5F4A', '#765836'];
+          var parts = Array.from({ length: 42 }, function () {
+            var angle = Math.random() * Math.PI * 2;
+            var speed = 2.5 + Math.random() * 5.5;
+            return {
+              x: rect.width * 0.8, y: rect.height * 0.5,
+              vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 2.5,
+              size: 4 + Math.random() * 5, rot: Math.random() * 6,
+              color: colors[Math.floor(Math.random() * colors.length)],
+              life: 1
+            };
+          });
+          function step() {
+            ctx.clearRect(0, 0, confCanvas.width, confCanvas.height);
+            var alive = 0;
+            parts.forEach(function (p) {
+              p.x += p.vx;
+              p.y += p.vy;
+              p.vy += 0.16;
+              p.life -= 0.018;
+              if (p.life > 0) {
+                alive++;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, p.life);
+                ctx.translate(p.x, p.y);
+                ctx.rotate(p.rot + p.life * 4);
+                ctx.fillStyle = p.color;
+                ctx.fillRect(-p.size / 2, -p.size / 2, p.size, p.size * 0.65);
+                ctx.restore();
+              }
+            });
+            if (alive > 0) requestAnimationFrame(step);
+          }
+          requestAnimationFrame(step);
+        });
+      }
+
+      /* 6. Neighbor-Magnifying Dock (Desktop Hover-Only) */
+      var magDock = document.getElementById('magDock');
+      if (magDock && canHover && !reduced) {
+        var dockItems = Array.from(magDock.querySelectorAll('.dock-icon-btn'));
+        magDock.addEventListener('mousemove', function (e) {
+          dockItems.forEach(function (item) {
+            var r = item.getBoundingClientRect();
+            var dist = Math.abs(e.clientX - (r.left + r.width / 2));
+            var scale = Math.max(1, 1.24 - dist / 130);
+            item.style.transform = 'translateY(' + (-(scale - 1) * 18).toFixed(1) + 'px) scale(' + scale.toFixed(3) + ')';
+          });
+        });
+        magDock.addEventListener('mouseleave', function () {
+          dockItems.forEach(function (item) { item.style.transform = ''; });
+        });
+      }
+
+      /* 7. Instant Keyboard Command Palette */
+      var cmdBackdrop = document.getElementById('cmdBackdrop');
+      var cmdInput = document.getElementById('cmdSearchInput');
+      var cmdList = document.getElementById('cmdList');
+      var mainWrap = document.getElementById('mainPreview');
+      var lastFocus = null;
+      var cmdItems = [
+        { label: 'Go to Main School Homepage', href: '/', meta: 'Live Site' },
+        { label: 'Admissions · Age & Fee Calculator', href: '/#admissions', meta: 'Page' },
+        { label: 'CBSE Mandatory Public Disclosure', href: '/#disclosure', meta: 'Compliance' },
+        { label: 'Online TC Verification Portal', href: '/#tc-verify', meta: 'Records' },
+        { label: 'Concept 1 · Double-Bezel & 3D Tilt', href: '#sec-hero', meta: 'Preview' },
+        { label: 'Concept 2 · Sliding Pill & Blur Crossfade', href: '#sec-glider', meta: 'Preview' },
+        { label: 'Concept 3 · Swipeable 3D Stack', href: '#sec-deck', meta: 'Preview' },
+        { label: 'Concept 4 · Z-Depth Wing Diorama', href: '#sec-diorama', meta: 'Preview' }
+      ];
+
+      function renderCmd(q) {
+        var term = (q || '').toLowerCase();
+        var filtered = cmdItems.filter(function (c) { return c.label.toLowerCase().indexOf(term) !== -1; });
+        cmdList.innerHTML = filtered.map(function (c) {
+          return '<button type="button" class="cmd-option" data-href="' + c.href + '"><strong>' + c.label + '</strong><span>' + c.meta + '</span></button>';
+        }).join('');
+        cmdList.querySelectorAll('.cmd-option').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            closeCmd();
+            var h = btn.dataset.href;
+            if (h.startsWith('#')) {
+              var el = document.querySelector(h);
+              if (el) el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+            } else {
+              window.location.href = h;
+            }
+          });
+        });
+      }
+      function openCmd() {
+        lastFocus = document.activeElement;
+        cmdBackdrop.classList.add('open');
+        if (mainWrap) mainWrap.inert = true;
+        cmdInput.value = '';
+        renderCmd('');
+        cmdInput.focus();
+      }
+      function closeCmd() {
+        cmdBackdrop.classList.remove('open');
+        if (mainWrap) mainWrap.inert = false;
+        if (lastFocus && typeof lastFocus.focus === 'function') lastFocus.focus();
+      }
+      document.getElementById('openCmdBtn').addEventListener('click', openCmd);
+      document.getElementById('dockSearchBtn').addEventListener('click', openCmd);
+      cmdBackdrop.addEventListener('click', function (e) { if (e.target === cmdBackdrop) closeCmd(); });
+      cmdInput.addEventListener('input', function () { renderCmd(cmdInput.value); });
+      document.addEventListener('keydown', function (e) {
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+          e.preventDefault();
+          cmdBackdrop.classList.contains('open') ? closeCmd() : openCmd();
+        } else if (e.key === 'Escape' && cmdBackdrop.classList.contains('open')) {
+          closeCmd();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
