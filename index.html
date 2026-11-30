@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 
   <!-- Master Stylesheet (Timeless Heritage & Scholarly — Natural Cream + Forest Green) -->
-  <link rel="stylesheet" href="public/css/style.css?v=5.3" id="mainThemeSheet">
+  <link rel="stylesheet" href="public/css/style.css?v=6.0" id="mainThemeSheet">
   <script>
     (function () {
       var sheet = document.getElementById('mainThemeSheet');
@@ -34,7 +34,7 @@
         sheet.onerror = function () {
           if (!this.getAttribute('data-fallback-attempted')) {
             this.setAttribute('data-fallback-attempted', 'true');
-            this.href = 'public/css/style.css?v=5.3';
+            this.href = 'public/public/css/style.css?v=6.0';
           }
         };
       }
@@ -42,6 +42,7 @@
   </script>
 </head>
 <body>
+  <div class="paper-grain-overlay" aria-hidden="true"></div>
   <a href="#main" class="skip-link">Skip to main content</a>
 
   <!-- Opening Intro Splash Screen Animation -->
@@ -198,8 +199,8 @@
             </div>
 
             <h1 class="hero-display-title">
-              Nurturing Great Minds.<br>
-              <span class="hero-gold-highlight">Building Future Leaders.</span>
+              Nurturing <span class="inline-photo-pill" style="background-image:url('img/facility-robotics.jpg');" aria-hidden="true"></span> Great Minds.<br>
+              <span class="hero-gold-highlight">Building Future</span> <span class="inline-photo-pill" style="background-image:url('img/building.jpg');" aria-hidden="true"></span> Leaders.
             </h1>
 
             <p class="hero-description">
@@ -207,9 +208,11 @@
             </p>
 
             <div class="hero-btn-row">
-              <a href="#admissions" data-nav="admissions" class="btn btn-primary btn-xl">
+              <a href="#admissions" data-nav="admissions" class="btn btn-primary btn-xl btn-with-badge">
                 <span>Apply for Admission</span>
-                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+                <span class="btn-badge-circle" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M7 17L17 7M9 7h8v8"/></svg>
+                </span>
               </a>
               <a href="#facilities" data-nav="facilities" class="btn btn-outline-navy btn-xl">
                 <span>Explore Campus</span>
@@ -217,21 +220,24 @@
             </div>
           </div>
 
-          <!-- Right: Full-Bleed Architectural Campus Photography Stage -->
+          <!-- Right: Double-Bezel 3D Specular Campus Photography Plaque -->
           <div class="hero-visual-col">
-            <div class="hero-photo-stage tilt-card" id="campusSpotlightCard">
-              <img src="img/building.jpg" alt="First Step Senior Secondary School main campus building on Khapa Bhat Road, Chhindwara" class="hero-lcp-img" fetchpriority="high" width="800" height="600">
-              <div class="hero-bg-slider" id="heroSlides"></div>
-              <div class="hero-photo-scrim"></div>
-              <div class="hero-dots-controls" id="heroDots"></div>
-              <div class="hero-photo-caption">
-                <div>
-                  <div class="hero-caption-loc">Khapa Bhat Road, Dharam Tekri</div>
-                  <div class="hero-caption-title">First Step Campus</div>
-                </div>
-                <div class="hero-stat-pill">
-                  <strong>34+</strong>
-                  <span>Years</span>
+            <div class="double-bezel-outer">
+              <div class="hero-photo-stage tilt-card" id="campusSpotlightCard">
+                <img src="img/building.jpg" alt="First Step Senior Secondary School main campus building on Khapa Bhat Road, Chhindwara" class="hero-lcp-img" fetchpriority="high" width="800" height="600">
+                <div class="hero-bg-slider" id="heroSlides"></div>
+                <div class="specular-glint-layer" aria-hidden="true"></div>
+                <div class="hero-photo-scrim"></div>
+                <div class="hero-dots-controls" id="heroDots"></div>
+                <div class="hero-photo-caption">
+                  <div>
+                    <div class="hero-caption-loc">Khapa Bhat Road, Dharam Tekri</div>
+                    <div class="hero-caption-title">First Step Campus</div>
+                  </div>
+                  <div class="hero-stat-pill">
+                    <strong>34+</strong>
+                    <span>Years</span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -246,8 +252,9 @@
           <div class="bento-pro-grid">
             
             <!-- Cell 1: Tall Architectural Campus Card (5 cols × 2 rows) -->
-            <a href="#about" data-nav="about" class="bento-pro-card bento-span-5-tall scroll-reveal">
+            <a href="#about" data-nav="about" class="bento-pro-card tilt-card bento-span-5-tall scroll-reveal">
               <img src="img/building.jpg" alt="First Step School heritage campus building" class="bento-photo-bg" loading="lazy">
+              <div class="specular-glint-layer" aria-hidden="true"></div>
               <div class="bento-photo-overlay"></div>
               <div class="bento-pro-body">
                 <span class="bento-pro-chip">Established 1992</span>
@@ -258,8 +265,9 @@
             </a>
 
             <!-- Cell 2: Spacious Computer Laboratory Photo Card (4 cols) -->
-            <a href="#facilities" data-nav="facilities" class="bento-pro-card bento-span-4 scroll-reveal scroll-reveal-stagger-1">
+            <a href="#facilities" data-nav="facilities" class="bento-pro-card tilt-card bento-span-4 scroll-reveal scroll-reveal-stagger-1">
               <img src="img/facility-robotics.jpg" alt="Modern air-conditioned Computer Laboratory" class="bento-photo-bg" loading="lazy">
+              <div class="specular-glint-layer" aria-hidden="true"></div>
               <div class="bento-photo-overlay"></div>
               <div class="bento-pro-body">
                 <span class="bento-pro-chip">1:1 Systems</span>
@@ -270,7 +278,8 @@
             </a>
 
             <!-- Cell 3: Royal Navy Board Metric Tile (3 cols) -->
-            <a href="#achievements" data-nav="achievements" class="bento-pro-card bento-navy-metric bento-span-3 scroll-reveal scroll-reveal-stagger-2">
+            <a href="#achievements" data-nav="achievements" class="bento-pro-card tilt-card bento-navy-metric bento-span-3 scroll-reveal scroll-reveal-stagger-2">
+              <div class="specular-glint-layer" aria-hidden="true"></div>
               <span class="metric-kicker">CBSE Track Record</span>
               <div>
                 <div class="metric-big">100%</div>
@@ -280,8 +289,9 @@
             </a>
 
             <!-- Cell 4: Smart Classrooms Photo Card (4 cols) -->
-            <a href="#academics" data-nav="academics" class="bento-pro-card bento-span-4 scroll-reveal scroll-reveal-stagger-1">
+            <a href="#academics" data-nav="academics" class="bento-pro-card tilt-card bento-span-4 scroll-reveal scroll-reveal-stagger-1">
               <img src="img/facility-smartclass.jpg" alt="Interactive 4K Smart Classroom" class="bento-photo-bg" loading="lazy">
+              <div class="specular-glint-layer" aria-hidden="true"></div>
               <div class="bento-photo-overlay"></div>
               <div class="bento-pro-body">
                 <span class="bento-pro-chip">CBSE Curriculum</span>
@@ -292,7 +302,8 @@
             </a>
 
             <!-- Cell 5: Composite Science & Admissions Card (3 cols) -->
-            <a href="#admissions" data-nav="admissions" class="bento-pro-card bento-light-card bento-span-3 scroll-reveal scroll-reveal-stagger-2">
+            <a href="#admissions" data-nav="admissions" class="bento-pro-card tilt-card bento-light-card bento-span-3 scroll-reveal scroll-reveal-stagger-2">
+              <div class="specular-glint-layer" aria-hidden="true"></div>
               <span class="kicker-tag" style="margin:0;">Session 2026–27</span>
               <div>
                 <h3>Admissions Open</h3>
@@ -388,6 +399,7 @@
               </div>
 
               <div class="notice-filter-bar" id="noticeFilterBar" role="tablist" aria-label="Filter school circulars">
+                <div class="tab-glider-pill" aria-hidden="true"></div>
                 <button type="button" class="notice-filter-btn active" data-notice-cat="All" role="tab" aria-selected="true">All</button>
                 <button type="button" class="notice-filter-btn" data-notice-cat="Exams" role="tab" aria-selected="false">Exams</button>
                 <button type="button" class="notice-filter-btn" data-notice-cat="Admissions" role="tab" aria-selected="false">Admissions</button>
@@ -430,6 +442,7 @@
           </div>
 
           <div class="stage-nav-tabs" id="stageTabs" role="tablist" aria-label="Academic Stages">
+            <div class="tab-glider-pill" aria-hidden="true"></div>
             <button type="button" class="stage-tab-btn active" data-stage="foundational" role="tab" aria-selected="true">
               <span class="tab-num">01</span>
               <span>Foundational (Nursery–UKG)</span>
@@ -731,14 +744,14 @@
           </div>
 
           <div class="admissions-form-col">
-            <div class="glass-form-card">
+            <div class="glass-form-card" id="admissionFormCard" style="position:relative;overflow:hidden;">
               <div class="form-header-bar">
                 <h3 id="admissionFormHeading">Online Admission Enquiry</h3>
                 <p>Fill out the fields below and our admissions office will call you promptly.</p>
               </div>
 
-              <div class="success-alert-banner" id="admissionSuccess" role="status" aria-live="polite">
-                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              <div class="success-alert-banner svg-check-anim" id="admissionSuccess" role="status" aria-live="polite">
+                <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path class="check-stroke" d="M7.5 12.5l3 3 6-6"/></svg>
                 <div>
                   <strong>Enquiry Received</strong>
                   <span>Thank you. Our school administration will reach out to you shortly.</span>
@@ -1084,6 +1097,7 @@
           </div>
 
           <div class="wall-filter-tabs scroll-reveal" id="topperFilterTabs">
+            <div class="tab-glider-pill" aria-hidden="true"></div>
             <button type="button" class="topper-tab-btn active" data-filter="all">All Honorees</button>
             <button type="button" class="topper-tab-btn" data-filter="class12">Class 12 Boards</button>
             <button type="button" class="topper-tab-btn" data-filter="class10">Class 10 Boards</button>
@@ -1630,7 +1644,7 @@
             </form>
           </div>
 
-          <div class="glass-board-panel" id="tcVerifyOutputPanel">
+          <div class="glass-board-panel" id="tcVerifyOutputPanel" style="position:relative;overflow:hidden;">
             <div class="board-top-header">
               <div>
                 <span class="kicker-tag">Verification Output</span>
@@ -2131,6 +2145,6 @@
     <svg class="btt-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
-  <script src="public/js/app.js?v=5.3" onerror="if(!this.dataset.retried){this.dataset.retried=1; var s=document.createElement('script'); s.src='public/js/app.js?v=5.3'; document.body.appendChild(s);}" defer></script>
+  <script src="public/js/app.js?v=6.0" onerror="if(!this.dataset.retried){this.dataset.retried=1; var s=document.createElement('script'); s.src='public/public/js/app.js?v=6.0'; document.body.appendChild(s);}" defer></script>
 </body>
 </html>
