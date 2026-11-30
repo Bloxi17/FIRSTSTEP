@@ -84,6 +84,40 @@ db.exec(`
     name TEXT, phone TEXT, email TEXT, message TEXT,
     created_at TEXT DEFAULT CURRENT_TIMESTAMP
   );
+  CREATE TABLE IF NOT EXISTS school_disclosure (
+    id INTEGER PRIMARY KEY CHECK (id = 1),
+    affiliation_no TEXT,
+    school_code TEXT,
+    udise_code TEXT,
+    principal_name TEXT,
+    affiliation_period TEXT,
+    pass_x_recent TEXT,
+    pass_xii_recent TEXT,
+    teaching_staff_count TEXT,
+    updated_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE TABLE IF NOT EXISTS disclosure_docs (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    doc_type TEXT NOT NULL,
+    title TEXT NOT NULL,
+    authority TEXT,
+    valid_till TEXT,
+    file_path TEXT,
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
+  CREATE TABLE IF NOT EXISTS transfer_certificates (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    tc_number TEXT UNIQUE NOT NULL,
+    admission_no TEXT NOT NULL,
+    student_name TEXT NOT NULL,
+    father_name TEXT,
+    dob TEXT NOT NULL,
+    class_last TEXT NOT NULL,
+    issue_date TEXT NOT NULL,
+    leaving_reason TEXT,
+    conduct TEXT DEFAULT 'Good',
+    created_at TEXT DEFAULT CURRENT_TIMESTAMP
+  );
 `);
 
 // Seed the admin account on first run only
@@ -121,6 +155,37 @@ if (annCount === 0) {
   db.prepare('INSERT INTO announcements (id, text, link_nav, link_label, enabled) VALUES (1, ?, ?, ?, 1)')
     .run('Admissions Open for Session 2026-27 (Nursery to Class 12) — Campus Enquiries Open', 'admissions', 'Apply Now');
 }
+const discCount = db.prepare('SELECT COUNT(*) AS c FROM school_disclosure').get().c;
+if (discCount === 0) {
+  db.prepare('INSERT INTO school_disclosure (id, affiliation_no, school_code, udise_code, principal_name, affiliation_period, pass_x_recent, pass_xii_recent, teaching_staff_count) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(
+      'Available at School Office',
+      'Available at School Office',
+      'Available at School Office',
+      'Principal (M.A., B.Ed.)',
+      'Senior Secondary (CBSE)',
+      '100% Pass Record',
+      '100% Pass Record',
+      'Qualified Wing Faculty'
+    );
+}
+const docCount = db.prepare('SELECT COUNT(*) AS c FROM disclosure_docs').get().c;
+if (docCount === 0) {
+  const seedDoc = db.prepare('INSERT INTO disclosure_docs (doc_type, title, authority, valid_till, file_path) VALUES (?, ?, ?, ?, ?)');
+  seedDoc.run('Affiliation', 'CBSE Affiliation / Extension Certificate', 'Central Board of Secondary Education', 'Active Session', null);
+  seedDoc.run('Society', 'Society / Trust Registration Deed', 'Registrar of Societies, M.P.', 'Permanent', null);
+  seedDoc.run('NOC', 'State Education No Objection Certificate (NOC)', 'Dept. of School Education, M.P.', 'Active', null);
+  seedDoc.run('Recognition', 'RTE Recognition Certificate', 'District Education Officer, Chhindwara', 'Active', null);
+  seedDoc.run('Safety', 'Building Safety Certificate (NBC Compliant)', 'Public Works Dept. / Competent Engineer', 'Active', null);
+  seedDoc.run('Safety', 'Fire Safety NOC', 'Fire & Emergency Authority, Chhindwara', 'Active', null);
+  seedDoc.run('Sanitation', 'Safe Drinking Water & Sanitation Certificate', 'Municipal / Health Authority', 'Active', null);
+  seedDoc.run('Governance', 'SMC & Parent-Teacher Association (PTA) List', 'First Step School Management', 'Session 2026-27', null);
+}
+const tcCount = db.prepare('SELECT COUNT(*) AS c FROM transfer_certificates').get().c;
+if (tcCount === 0) {
+  db.prepare('INSERT INTO transfer_certificates (tc_number, admission_no, student_name, father_name, dob, class_last, issue_date, leaving_reason, conduct) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run('TC-2026-DEMO', 'FSS-1042', 'Aarav Sharma (Sample Record)', 'Rajesh Sharma', '2011-05-14', 'Class 10', '2026-04-15', 'Board Passed & Higher Studies (Sample)', 'Good & Exemplary');
+}
 const bannerCount = db.prepare('SELECT COUNT(*) AS c FROM banners').get().c;
 if (bannerCount === 0) {
   db.prepare('INSERT INTO banners (img_path, caption) VALUES (?, ?)').run('/img/building.jpg', 'First Step Senior Secondary School campus on Khapa Bhat Road, Dharam Tekri, Chhindwara');
@@ -144,6 +209,7 @@ const MIME_TO_EXT = {
   'image/png': '.png',
   'image/webp': '.webp',
   'image/gif': '.gif',
+  'application/pdf': '.pdf',
   'video/mp4': '.mp4',
   'video/webm': '.webm',
   'video/quicktime': '.mov'
@@ -158,16 +224,18 @@ const storage = multer.diskStorage({
     cb(null, name);
   }
 });
-function fileFilter(allowVideo) {
+function fileFilter(allowVideo, allowPdf) {
   return (req, file, cb) => {
     const okImage = /^image\/(jpeg|png|webp|gif)$/.test(file.mimetype);
     const okVideo = allowVideo && /^video\/(mp4|webm|quicktime)$/.test(file.mimetype);
-    if (okImage || okVideo) cb(null, true);
-    else cb(new Error('Only JPG, PNG, WEBP images' + (allowVideo ? ' or MP4/WEBM videos' : '') + ' are allowed.'));
+    const okPdf = allowPdf && file.mimetype === 'application/pdf';
+    if (okImage || okVideo || okPdf) cb(null, true);
+    else cb(new Error('Unsupported file format uploaded.'));
   };
 }
-const uploadImageOnly = multer({ storage, limits: { fileSize: 8 * 1024 * 1024 }, fileFilter: fileFilter(false) });
-const uploadImageOrVideo = multer({ storage, limits: { fileSize: 40 * 1024 * 1024 }, fileFilter: fileFilter(true) });
+const uploadImageOnly = multer({ storage, limits: { fileSize: 8 * 1024 * 1024 }, fileFilter: fileFilter(false, false) });
+const uploadImageOrVideo = multer({ storage, limits: { fileSize: 40 * 1024 * 1024 }, fileFilter: fileFilter(true, false) });
+const uploadDocOrImage = multer({ storage, limits: { fileSize: 10 * 1024 * 1024 }, fileFilter: fileFilter(false, true) });
 
 /* ---------------------------------------------------------------------- */
 /* App setup                                                               */
@@ -269,13 +337,110 @@ app.get('/api/me', (req, res) => {
 /* ---------------------------------------------------------------------- */
 app.get('/api/public/all', (req, res) => {
   const ann = db.prepare('SELECT text, link_nav AS linkNav, link_label AS linkLabel, enabled FROM announcements WHERE id = 1').get();
+  const disc = db.prepare('SELECT affiliation_no AS affiliationNo, school_code AS schoolCode, udise_code AS udiseCode, principal_name AS principalName, affiliation_period AS affiliationPeriod, pass_x_recent AS passXRecent, pass_xii_recent AS passXiiRecent, teaching_staff_count AS teachingStaffCount FROM school_disclosure WHERE id = 1').get();
   res.json({
     banners: db.prepare('SELECT id, img_path AS img, caption FROM banners ORDER BY id ASC').all(),
     gallery: db.prepare('SELECT id, category, type, src_path AS src, caption FROM gallery ORDER BY id DESC').all(),
     achievements: db.prepare('SELECT id, title, meta, description AS desc, img_path AS img FROM achievements ORDER BY id DESC').all(),
     notices: db.prepare("SELECT id, title, COALESCE(NULLIF(TRIM(category), ''), 'General') AS category, notice_date AS date, body AS text FROM notices ORDER BY id DESC").all(),
-    announcement: ann || { text: '', linkNav: 'admissions', linkLabel: 'Apply Now', enabled: 0 }
+    announcement: ann || { text: '', linkNav: 'admissions', linkLabel: 'Apply Now', enabled: 0 },
+    disclosure: disc || {},
+    disclosureDocs: db.prepare('SELECT id, doc_type AS docType, title, authority, valid_till AS validTill, file_path AS filePath FROM disclosure_docs ORDER BY id ASC').all()
   });
+});
+
+/* ---------------------------------------------------------------------- */
+/* Transfer Certificate (TC) Public Lookup & Admin Management              */
+/* ---------------------------------------------------------------------- */
+app.get('/api/tc/verify', formLimiter, (req, res) => {
+  const q = String(req.query.tc || '').trim().slice(0, 50);
+  const dob = String(req.query.dob || '').trim().slice(0, 20);
+  if (!q || !dob) {
+    return res.status(400).json({ found: false, error: 'Please provide both TC/Admission Number and Date of Birth.' });
+  }
+  const rec = db.prepare(
+    'SELECT tc_number AS tcNumber, admission_no AS admissionNo, student_name AS studentName, father_name AS fatherName, class_last AS classLast, issue_date AS issueDate, leaving_reason AS leavingReason, conduct FROM transfer_certificates WHERE (LOWER(tc_number) = LOWER(?) OR LOWER(admission_no) = LOWER(?)) AND dob = ?'
+  ).get(q, q, dob);
+  if (!rec) {
+    return res.status(404).json({ found: false, error: 'No matching Transfer Certificate found. Verify TC/Admission No. and DOB or contact the school office.' });
+  }
+  res.json({ found: true, record: rec });
+});
+
+app.get('/api/tc', requireAuth, (req, res) => {
+  res.json(db.prepare('SELECT id, tc_number AS tcNumber, admission_no AS admissionNo, student_name AS studentName, father_name AS fatherName, dob, class_last AS classLast, issue_date AS issueDate, leaving_reason AS leavingReason, conduct FROM transfer_certificates ORDER BY id DESC').all());
+});
+
+app.post('/api/tc', requireAuth, (req, res) => {
+  const b = req.body || {};
+  const tcNumber = String(b.tcNumber || '').trim().slice(0, 40);
+  const admissionNo = String(b.admissionNo || '').trim().slice(0, 40);
+  const studentName = String(b.studentName || '').trim().slice(0, 120);
+  const fatherName = String(b.fatherName || '').trim().slice(0, 120);
+  const dob = String(b.dob || '').trim().slice(0, 20);
+  const classLast = String(b.classLast || '').trim().slice(0, 40);
+  const issueDate = String(b.issueDate || '').trim().slice(0, 20) || new Date().toISOString().slice(0, 10);
+  const leavingReason = String(b.leavingReason || '').trim().slice(0, 180);
+  const conduct = String(b.conduct || 'Good').trim().slice(0, 60);
+  if (!tcNumber || !admissionNo || !studentName || !dob || !classLast) {
+    return res.status(400).json({ error: 'TC Number, Admission No., Student Name, DOB, and Class Last Studied are required.' });
+  }
+  try {
+    const info = db.prepare('INSERT INTO transfer_certificates (tc_number, admission_no, student_name, father_name, dob, class_last, issue_date, leaving_reason, conduct) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+      .run(tcNumber, admissionNo, studentName, fatherName, dob, classLast, issueDate, leavingReason, conduct);
+    res.json({ id: info.lastInsertRowid, tcNumber, admissionNo, studentName });
+  } catch (err) {
+    if (String(err.message).includes('UNIQUE')) {
+      return res.status(400).json({ error: 'A certificate with that TC Number already exists.' });
+    }
+    throw err;
+  }
+});
+
+app.delete('/api/tc/:id', requireAuth, (req, res) => {
+  db.prepare('DELETE FROM transfer_certificates WHERE id = ?').run(req.params.id);
+  res.json({ ok: true });
+});
+
+/* ---------------------------------------------------------------------- */
+/* CBSE Mandatory Disclosure (admin)                                       */
+/* ---------------------------------------------------------------------- */
+app.put('/api/disclosure', requireAuth, (req, res) => {
+  const b = req.body || {};
+  db.prepare('INSERT OR REPLACE INTO school_disclosure (id, affiliation_no, school_code, udise_code, principal_name, affiliation_period, pass_x_recent, pass_xii_recent, teaching_staff_count, updated_at) VALUES (1, ?, ?, ?, ?, ?, ?, ?, ?, CURRENT_TIMESTAMP)')
+    .run(
+      String(b.affiliationNo || '').trim().slice(0, 80) || 'Available at School Office',
+      String(b.schoolCode || '').trim().slice(0, 80) || 'Available at School Office',
+      String(b.udiseCode || '').trim().slice(0, 80) || 'Available at School Office',
+      String(b.principalName || '').trim().slice(0, 120) || 'Principal (M.A., B.Ed.)',
+      String(b.affiliationPeriod || '').trim().slice(0, 80) || 'Senior Secondary (CBSE)',
+      String(b.passXRecent || '').trim().slice(0, 80) || '100% Pass Record',
+      String(b.passXiiRecent || '').trim().slice(0, 80) || '100% Pass Record',
+      String(b.teachingStaffCount || '').trim().slice(0, 80) || 'Qualified Wing Faculty'
+    );
+  res.json({ ok: true });
+});
+
+app.post('/api/disclosure-docs', requireAuth, uploadDocOrImage.single('file'), (req, res) => {
+  const b = req.body || {};
+  const title = String(b.title || '').trim().slice(0, 160);
+  if (!title) return res.status(400).json({ error: 'Document title is required.' });
+  const docType = String(b.docType || 'Certificate').trim().slice(0, 40);
+  const authority = String(b.authority || '').trim().slice(0, 120);
+  const validTill = String(b.validTill || 'Active').trim().slice(0, 60);
+  const filePath = req.file ? '/uploads/' + req.file.filename : null;
+  const info = db.prepare('INSERT INTO disclosure_docs (doc_type, title, authority, valid_till, file_path) VALUES (?, ?, ?, ?, ?)')
+    .run(docType, title, authority, validTill, filePath);
+  res.json({ id: info.lastInsertRowid, docType, title, authority, validTill, filePath });
+});
+
+app.delete('/api/disclosure-docs/:id', requireAuth, (req, res) => {
+  const row = db.prepare('SELECT * FROM disclosure_docs WHERE id = ?').get(req.params.id);
+  if (row) {
+    db.prepare('DELETE FROM disclosure_docs WHERE id = ?').run(req.params.id);
+    if (row.file_path) removeUploadedFile(row.file_path);
+  }
+  res.json({ ok: true });
 });
 
 /* ---------------------------------------------------------------------- */

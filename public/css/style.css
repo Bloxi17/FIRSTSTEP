@@ -2883,6 +2883,171 @@ body.has-urgent-ribbon .subpage-hero-banner {
 .footer-legal-links .staff-link { color: var(--brass-glow); font-weight: 700; }
 
 /* ==========================================================================
+   CBSE Mandatory Disclosure, TC Verification & Age/Fee Calculators
+   ========================================================================== */
+.tool-calc-card {
+  display: flex;
+  flex-direction: column;
+}
+.calc-result-panel {
+  margin-top: 8px;
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  background: var(--bg-page);
+  border: 1.5px solid var(--border-line);
+}
+.calc-placeholder {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+.calc-age-summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.calc-age-summary strong {
+  font-family: var(--font-heading);
+  font-size: 1.35rem;
+  color: var(--hunter-primary);
+}
+.calc-eligible-pill {
+  background: var(--hunter-primary);
+  color: var(--bg-page);
+  padding: 4px 12px;
+  border-radius: var(--radius-full);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+.calc-eligible-pill.warn {
+  background: var(--heritage-crimson-soft);
+  color: var(--heritage-crimson);
+}
+.tool-quick-links {
+  margin-top: auto;
+  padding-top: 16px;
+  font-size: 0.88rem;
+}
+.fee-breakdown-box {
+  background: var(--bg-page);
+  border: 1.5px solid var(--border-line);
+  border-radius: var(--radius-lg);
+  padding: 16px 18px;
+}
+.fee-line {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 0;
+  border-bottom: 1px dashed var(--border-line);
+  font-size: 0.92rem;
+}
+.fee-line:last-child {
+  border-bottom: none;
+  padding-top: 12px;
+  font-weight: 700;
+  font-size: 1.04rem;
+  color: var(--hunter-primary);
+}
+.calc-disclaimer {
+  margin-top: 12px;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+}
+
+.disclosure-table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  background: var(--bg-surface);
+  border: 1.5px solid var(--border-line);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+}
+.disclosure-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 580px;
+  text-align: left;
+  font-size: 0.94rem;
+}
+.disclosure-table th {
+  background: var(--hunter-primary);
+  color: var(--bg-page);
+  font-weight: 600;
+  padding: 14px 18px;
+  font-size: 0.84rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.disclosure-table td {
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--border-line);
+  vertical-align: middle;
+}
+.disclosure-table tbody tr:last-child td {
+  border-bottom: none;
+}
+.disclosure-table tbody tr:nth-child(even) {
+  background: rgba(246, 244, 238, 0.55);
+}
+.disclosure-metrics-row {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 24px;
+  margin-top: 28px;
+}
+
+.tc-verify-grid {
+  display: grid;
+  grid-template-columns: 0.95fr 1.05fr;
+  gap: 32px;
+  align-items: start;
+}
+.tc-btn-row {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.tc-verified-card {
+  background: var(--bg-page);
+  border: 1.5px solid var(--brass-accent);
+  border-radius: var(--radius-lg);
+  padding: 22px;
+}
+.tc-verified-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  color: var(--hunter-primary);
+  font-weight: 700;
+  font-size: 1rem;
+  padding-bottom: 14px;
+  margin-bottom: 14px;
+  border-bottom: 1px solid var(--border-line);
+}
+.tc-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px 18px;
+}
+.tc-meta-cell span {
+  display: block;
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--text-muted);
+  font-weight: 700;
+}
+.tc-meta-cell strong {
+  color: var(--hunter-primary);
+  font-size: 0.96rem;
+}
+
+/* ==========================================================================
    Responsive Breakpoints
    ========================================================================== */
 @media (max-width: 1080px) {
@@ -2891,6 +3056,7 @@ body.has-urgent-ribbon .subpage-hero-banner {
   .about-story-grid,
   .admissions-interactive-grid,
   .contact-duo-grid,
+  .tc-verify-grid,
   .campus-hotspot-interactive-box { grid-template-columns: 1fr; }
   .bento-pro-grid { grid-template-columns: repeat(6, 1fr); }
   .bento-span-5-tall { grid-column: span 6; grid-row: span 1; min-height: 280px; }
@@ -2927,6 +3093,8 @@ body.has-urgent-ribbon .subpage-hero-banner {
   .form-field-row,
   .flow-streams-box,
   .dual-cards-grid,
+  .disclosure-metrics-row,
+  .tc-meta-grid,
   .footer-grid-layout { grid-template-columns: 1fr; }
   .footer-grid-layout { gap: 28px; padding-top: 44px; padding-bottom: 32px; }
   .footer-bottom-inner { flex-direction: column; text-align: center; gap: 10px; }

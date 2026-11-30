@@ -26,7 +26,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:ital,wght@0,500;0,600;0,700;0,800;1,500;1,600&family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&display=swap" rel="stylesheet">
 
   <!-- Master Stylesheet (Timeless Heritage & Scholarly — Natural Cream + Forest Green) -->
-  <link rel="stylesheet" href="public/css/style.css?v=5.2" id="mainThemeSheet">
+  <link rel="stylesheet" href="public/css/style.css?v=5.3" id="mainThemeSheet">
   <script>
     (function () {
       var sheet = document.getElementById('mainThemeSheet');
@@ -34,7 +34,7 @@
         sheet.onerror = function () {
           if (!this.getAttribute('data-fallback-attempted')) {
             this.setAttribute('data-fallback-attempted', 'true');
-            this.href = 'public/css/style.css?v=5.2';
+            this.href = 'public/css/style.css?v=5.3';
           }
         };
       }
@@ -810,6 +810,88 @@
 
         </div>
       </section>
+
+      <!-- NEP 2020 Age Eligibility & Fee Estimator Tools -->
+      <section class="section-container bg-subtle" id="admissionsToolsSection">
+        <div class="wrap">
+          <div class="section-lead-center scroll-reveal">
+            <span class="kicker-tag">Parent Planning Tools</span>
+            <h2 class="grand-section-title">NEP 2020 Age Eligibility &amp; Fee Estimator</h2>
+            <p class="grand-section-sub">Verify your child’s class placement under CBSE NEP 2020 age norms and preview indicative tuition and transport estimates before applying.</p>
+          </div>
+
+          <div class="dual-cards-grid">
+            <!-- Tool 1: NEP 2020 Age Eligibility Calculator -->
+            <div class="glass-form-card tool-calc-card" id="nepAgeCard">
+              <div class="form-header-bar">
+                <span class="kicker-tag">NEP 2020 Cut-Off Check</span>
+                <h3>Age Eligibility Calculator</h3>
+                <p>Enter your child’s Date of Birth to check recommended entry class against the March 31 CBSE cut-off.</p>
+              </div>
+              <div class="form-field-row">
+                <div class="field-wrap">
+                  <label for="nepDobInput">Child's Date of Birth</label>
+                  <input id="nepDobInput" type="date">
+                </div>
+                <div class="field-wrap">
+                  <label for="nepSessionSelect">Admission Session</label>
+                  <select id="nepSessionSelect">
+                    <option value="2026">2026–27 (as of 31 Mar 2026)</option>
+                    <option value="2027">2027–28 (as of 31 Mar 2027)</option>
+                  </select>
+                </div>
+              </div>
+              <div class="calc-result-panel" id="nepResultBox" aria-live="polite">
+                <span class="calc-placeholder">Select a Date of Birth above to view exact age and eligible class.</span>
+              </div>
+              <div class="tool-quick-links">
+                <a href="#tc-verify" data-nav="tc-verify" class="gold-link">Need to verify a Transfer Certificate? →</a>
+              </div>
+            </div>
+
+            <!-- Tool 2: Fee Structure Estimator -->
+            <div class="glass-form-card tool-calc-card" id="feeCalcCard">
+              <div class="form-header-bar">
+                <span class="kicker-tag">Transparent Budgeting</span>
+                <h3>Fee Structure Estimator</h3>
+                <p>Select grade wing, optional school bus distance, and payment view for an indicative fee estimate.</p>
+              </div>
+              <div class="form-field-row">
+                <div class="field-wrap">
+                  <label for="feeGradeSelect">Class Wing</label>
+                  <select id="feeGradeSelect">
+                    <option value="pre">Pre-Primary (Nursery – UKG)</option>
+                    <option value="primary">Primary (Classes 1 – 5)</option>
+                    <option value="middle">Middle Wing (Classes 6 – 8)</option>
+                    <option value="sec">Secondary (Classes 9 – 10)</option>
+                    <option value="sr_comm">Sr. Secondary (11–12 Commerce)</option>
+                    <option value="sr_sci">Sr. Secondary (11–12 Science)</option>
+                  </select>
+                </div>
+                <div class="field-wrap">
+                  <label for="feeFreqSelect">View Mode</label>
+                  <select id="feeFreqSelect">
+                    <option value="quarterly">Quarterly Installment</option>
+                    <option value="annual">Annual Estimate</option>
+                    <option value="monthly">Monthly Equivalent</option>
+                  </select>
+                </div>
+              </div>
+              <div class="field-wrap">
+                <label for="feeTransportSelect">Chhindwara School Bus Transport (Optional)</label>
+                <select id="feeTransportSelect">
+                  <option value="none">No School Bus (Self Drop / Pickup)</option>
+                  <option value="zone1">Zone A — City Areas (Within 5 km)</option>
+                  <option value="zone2">Zone B — Extended Routes (5–12 km)</option>
+                </select>
+              </div>
+              <div class="fee-breakdown-box" id="feeSummaryBox" aria-live="polite"></div>
+              <button type="button" class="btn btn-primary btn-block" id="feePrefillBtn" style="margin-top:16px;">Apply with Selected Wing &amp; Transport ↑</button>
+              <p class="calc-disclaimer">Indicative estimate for planning only. Please confirm final official fee challans and sibling/merit concessions at the school office (07162-244732).</p>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
 
     <!-- ================================================================= -->
@@ -1420,6 +1502,154 @@
     </div>
 
     <!-- ================================================================= -->
+    <!-- VIEW: CBSE MANDATORY PUBLIC DISCLOSURE (APPENDIX-IX)              -->
+    <!-- ================================================================= -->
+    <div class="page" id="page-disclosure">
+      <div class="subpage-hero-banner">
+        <div class="wrap subpage-hero-inner">
+          <span class="subpage-badge">CBSE Appendix-IX · Transparency Hub</span>
+          <h1 class="subpage-title">Mandatory Public Disclosure</h1>
+          <p class="subpage-lead">Institutional affiliation records, statutory safety clearances, faculty metrics, and governance disclosures for First Step Senior Secondary School, Chhindwara.</p>
+        </div>
+      </div>
+
+      <section class="section-container">
+        <div class="wrap">
+          <div class="section-lead-left">
+            <span class="kicker-tag">Section A</span>
+            <h2 class="grand-section-title">General School Information</h2>
+          </div>
+
+          <div class="disclosure-table-wrap">
+            <table class="disclosure-table">
+              <thead>
+                <tr>
+                  <th>S.No.</th>
+                  <th>Information</th>
+                  <th>Official Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td>1</td><td>Name of the School</td><td><strong>First Step Senior Secondary School</strong> (Estd. 1992)</td></tr>
+                <tr><td>2</td><td>CBSE Affiliation Number</td><td id="discAffiliationNo">Available at School Office</td></tr>
+                <tr><td>3</td><td>CBSE School Code</td><td id="discSchoolCode">Available at School Office</td></tr>
+                <tr><td>4</td><td>UDISE Code</td><td id="discUdiseCode">Available at School Office</td></tr>
+                <tr><td>5</td><td>Complete Campus Address</td><td>Khapa Bhat Road, Dharam Tekri, Chhindwara, Madhya Pradesh 480001</td></tr>
+                <tr><td>6</td><td>Principal Name &amp; Qualification</td><td id="discPrincipalName">Principal (M.A., B.Ed.)</td></tr>
+                <tr><td>7</td><td>Affiliation Status &amp; Classes</td><td id="discAffiliationPeriod">Senior Secondary (Nursery to Class XII · CBSE)</td></tr>
+                <tr><td>8</td><td>School Email &amp; Contact Phone</td><td><a href="mailto:info@firststepsch.com" class="gold-link">info@firststepsch.com</a> · <a href="tel:07162244732" class="gold-link">07162-244732</a></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section class="section-container bg-subtle">
+        <div class="wrap">
+          <div class="section-lead-left">
+            <span class="kicker-tag">Section B &amp; C</span>
+            <h2 class="grand-section-title">Documents, Safety NOCs &amp; Academic Record</h2>
+            <p class="grand-section-sub">Statutory certificates, management committee records, and compliance clearances maintained by the school office.</p>
+          </div>
+
+          <div class="disclosure-table-wrap">
+            <table class="disclosure-table">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Document / Certificate</th>
+                  <th>Issuing Authority</th>
+                  <th>Validity</th>
+                  <th>Record / Download</th>
+                </tr>
+              </thead>
+              <tbody id="disclosureDocsBody">
+                <tr><td colspan="5" style="text-align:center;color:var(--text-muted);padding:24px;">Loading disclosure records...</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="disclosure-metrics-row">
+            <div class="bento-tile">
+              <span class="kicker-tag">Section D · Staff &amp; Infrastructure</span>
+              <h3>Faculty &amp; Campus Facilities</h3>
+              <p><strong>Teaching Faculty:</strong> <span id="discTeachingStaff">Qualified Wing Faculty</span></p>
+              <p style="margin-top:6px;">Equipped with 50+ Workstation Modern Computer Lab, Smart Classrooms, Physics/Chemistry/Biology Labs, Literary Library, and CCTV safety surveillance.</p>
+            </div>
+            <div class="bento-tile">
+              <span class="kicker-tag">Section E · Board Results</span>
+              <h3>CBSE X &amp; XII Academic Outcomes</h3>
+              <p><strong>Class X Board Result:</strong> <span id="discPassX">100% Pass Record</span></p>
+              <p style="margin-top:6px;"><strong>Class XII Board Result:</strong> <span id="discPassXii">100% Pass Record</span></p>
+              <div style="margin-top:14px;display:flex;gap:12px;flex-wrap:wrap;">
+                <a href="#tc-verify" data-nav="tc-verify" class="btn btn-primary btn-sm">Online TC Verification →</a>
+                <a href="#admissions" data-nav="admissions" class="btn btn-outline-navy btn-sm">Fee &amp; Age Calculator</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
+    <!-- VIEW: TRANSFER CERTIFICATE (TC) VERIFICATION PORTAL               -->
+    <!-- ================================================================= -->
+    <div class="page" id="page-tc-verify">
+      <div class="subpage-hero-banner">
+        <div class="wrap subpage-hero-inner">
+          <span class="subpage-badge">Official Student Records</span>
+          <h1 class="subpage-title">Transfer Certificate Verification</h1>
+          <p class="subpage-lead">Verify authentic Transfer Certificates issued by First Step Senior Secondary School using the TC or Admission Number and student Date of Birth.</p>
+        </div>
+      </div>
+
+      <section class="section-container">
+        <div class="wrap tc-verify-grid">
+          <div class="glass-form-card">
+            <div class="form-header-bar">
+              <span class="kicker-tag">Instant Lookup</span>
+              <h3>Verify Issued Certificate</h3>
+              <p>Both fields are required to protect student privacy.</p>
+            </div>
+
+            <div class="status-msg err" id="tcVerifyError" role="alert"></div>
+
+            <form id="tcVerifyForm" class="styled-glow-form">
+              <div class="field-wrap">
+                <label for="tcSearchInput">TC Number or Admission No. *</label>
+                <input id="tcSearchInput" type="text" placeholder="e.g. TC-2026-DEMO or FSS-1042" required autocorrect="off" autocapitalize="characters" spellcheck="false">
+              </div>
+              <div class="field-wrap">
+                <label for="tcSearchDob">Student Date of Birth *</label>
+                <input id="tcSearchDob" type="date" required>
+              </div>
+              <div class="tc-btn-row">
+                <button type="submit" class="btn btn-primary" id="tcSearchBtn">Verify Transfer Certificate</button>
+                <button type="button" class="btn btn-outline-navy btn-sm" id="tcTryDemoBtn">Try Sample (`TC-2026-DEMO`)</button>
+              </div>
+            </form>
+          </div>
+
+          <div class="glass-board-panel" id="tcVerifyOutputPanel">
+            <div class="board-top-header">
+              <div>
+                <span class="kicker-tag">Verification Output</span>
+                <h2 class="board-main-title">Certificate Status</h2>
+              </div>
+              <span class="notice-cat-badge cat-admissions">Official Ledger</span>
+            </div>
+            <div id="tcVerifyResult" aria-live="polite">
+              <div class="tc-idle-note">
+                <p>Enter a TC Number / Admission Number and Date of Birth to retrieve the verified leaving record.</p>
+                <p style="margin-top:10px;font-size:0.86rem;color:var(--text-muted);">For older physical ledgers prior to digitization, contact the campus office on <a href="tel:07162244732" class="gold-link">07162-244732</a> (Mon–Fri, 9:00 AM – 12:30 PM).</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- ================================================================= -->
     <!-- VIEW: ADMIN DASHBOARD                                             -->
     <!-- ================================================================= -->
     <div class="page" id="page-admin">
@@ -1477,6 +1707,7 @@
               <button type="button" data-tab="achievements" class="tab-chip">Hall of Fame</button>
               <button type="button" data-tab="admissions" class="tab-chip">Admissions Leads</button>
               <button type="button" data-tab="messages" class="tab-chip">Contact Messages</button>
+              <button type="button" data-tab="compliance" class="tab-chip">Disclosure &amp; TC</button>
             </div>
 
             <div class="dash-pane active" data-panel="notices">
@@ -1498,6 +1729,8 @@
                     <label for="annNav">Button Destination</label>
                     <select id="annNav">
                       <option value="admissions">Admissions Page</option>
+                      <option value="disclosure">Mandatory Disclosure</option>
+                      <option value="tc-verify">TC Verification Portal</option>
                       <option value="academics">Academics Page</option>
                       <option value="facilities">Campus Facilities</option>
                       <option value="achievements">Hall of Fame</option>
@@ -1626,6 +1859,142 @@
               <div class="admin-entries-list" id="messageAdminList"></div>
             </div>
 
+            <div class="dash-pane" data-panel="compliance">
+              <div class="admin-editor-card">
+                <h4>CBSE Mandatory Disclosure General Information</h4>
+                <div class="status-msg" id="discStatus" role="status"></div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="discAffiliationIn">CBSE Affiliation No.</label>
+                    <input id="discAffiliationIn" placeholder="e.g. 103XXXX">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="discSchoolCodeIn">CBSE School Code</label>
+                    <input id="discSchoolCodeIn" placeholder="e.g. 50XXX">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="discUdiseIn">UDISE Code</label>
+                    <input id="discUdiseIn" placeholder="11-digit UDISE Code">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="discPrincipalIn">Principal Name &amp; Qualification</label>
+                    <input id="discPrincipalIn" placeholder="e.g. Principal Name (M.A., B.Ed.)">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="discPeriodIn">Affiliation Status / Period</label>
+                    <input id="discPeriodIn" placeholder="e.g. Senior Secondary (Up to 2029)">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="discStaffIn">Teaching Staff Count</label>
+                    <input id="discStaffIn" placeholder="e.g. 42 Qualified Educators">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="discPassXIn">Recent Class X CBSE Result</label>
+                    <input id="discPassXIn" placeholder="e.g. 100% Pass (Session 2025-26)">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="discPassXiiIn">Recent Class XII CBSE Result</label>
+                    <input id="discPassXiiIn" placeholder="e.g. 100% Pass (Session 2025-26)">
+                  </div>
+                </div>
+                <button type="button" class="btn btn-primary" id="discSaveBtn">Save General Disclosure</button>
+              </div>
+
+              <div class="admin-editor-card">
+                <h4>Attach Mandatory Certificate / Document (PDF or Image)</h4>
+                <div class="status-msg" id="docStatus" role="status"></div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="docTitleIn">Certificate Title</label>
+                    <input id="docTitleIn" placeholder="e.g. Fire Safety NOC 2026">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="docTypeIn">Category</label>
+                    <select id="docTypeIn">
+                      <option value="Safety">Safety NOC</option>
+                      <option value="Affiliation">CBSE Affiliation</option>
+                      <option value="Society">Society / Trust</option>
+                      <option value="Recognition">RTE / State NOC</option>
+                      <option value="Governance">SMC / PTA / Calendar</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="docAuthorityIn">Issuing Authority</label>
+                    <input id="docAuthorityIn" placeholder="e.g. Municipal Fire Authority">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="docValidIn">Validity / Session</label>
+                    <input id="docValidIn" placeholder="e.g. Valid till Mar 2028">
+                  </div>
+                </div>
+                <div class="field-wrap">
+                  <label for="docFileIn">Upload PDF or Scanned Image (Optional)</label>
+                  <input type="file" id="docFileIn" accept="application/pdf,image/*">
+                </div>
+                <button type="button" class="btn btn-gold" id="docUploadBtn">Add Disclosure Document</button>
+                <div class="admin-entries-list" id="disclosureAdminList" style="margin-top:20px;"></div>
+              </div>
+
+              <div class="admin-editor-card">
+                <h4>Issue / Register Transfer Certificate (TC)</h4>
+                <div class="status-msg" id="tcAdminStatus" role="status"></div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="tcNumIn">TC Number *</label>
+                    <input id="tcNumIn" placeholder="e.g. TC-2026-108">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="tcAdmIn">Admission No. *</label>
+                    <input id="tcAdmIn" placeholder="e.g. FSS-2041">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="tcNameIn">Student Full Name *</label>
+                    <input id="tcNameIn" placeholder="Full Name">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="tcFatherIn">Father / Guardian Name</label>
+                    <input id="tcFatherIn" placeholder="Parent Name">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="tcDobIn">Student DOB *</label>
+                    <input id="tcDobIn" type="date">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="tcClassIn">Class Last Studied *</label>
+                    <input id="tcClassIn" placeholder="e.g. Class 10">
+                  </div>
+                </div>
+                <div class="form-field-row">
+                  <div class="field-wrap">
+                    <label for="tcIssueIn">Date of Issue</label>
+                    <input id="tcIssueIn" type="date">
+                  </div>
+                  <div class="field-wrap">
+                    <label for="tcConductIn">Conduct</label>
+                    <input id="tcConductIn" value="Good & Exemplary">
+                  </div>
+                </div>
+                <div class="field-wrap">
+                  <label for="tcReasonIn">Reason for Leaving</label>
+                  <input id="tcReasonIn" placeholder="e.g. Passed Class 10 / Parent Transfer">
+                </div>
+                <button type="button" class="btn btn-gold" id="tcAddBtn">Register Transfer Certificate</button>
+                <div class="admin-entries-list" id="tcAdminList" style="margin-top:20px;"></div>
+              </div>
+            </div>
+
           </div>
 
         </div>
@@ -1704,6 +2073,8 @@
           <li><a href="#facilities" data-nav="facilities">Campus &amp; Labs</a></li>
           <li><a href="#achievements" data-nav="achievements">Hall of Fame</a></li>
           <li><a href="#gallery" data-nav="gallery">Gallery</a></li>
+          <li><a href="#disclosure" data-nav="disclosure">Mandatory Disclosure</a></li>
+          <li><a href="#tc-verify" data-nav="tc-verify">TC Verification</a></li>
         </ul>
       </div>
 
@@ -1737,6 +2108,10 @@
           Designed &amp; Developed by <strong>Ainesh Joel Hamilton</strong>
         </div>
         <div class="footer-legal-links">
+          <a href="#disclosure" data-nav="disclosure">CBSE Disclosure</a>
+          <span>·</span>
+          <a href="#tc-verify" data-nav="tc-verify">TC Verify</a>
+          <span>·</span>
           <a href="#privacy" data-nav="privacy">Privacy Policy</a>
           <span>·</span>
           <a href="#terms" data-nav="terms">Terms of Service</a>
@@ -1756,6 +2131,6 @@
     <svg class="btt-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
   </button>
 
-  <script src="public/js/app.js?v=5.2" onerror="if(!this.dataset.retried){this.dataset.retried=1; var s=document.createElement('script'); s.src='public/js/app.js?v=5.2'; document.body.appendChild(s);}" defer></script>
+  <script src="public/js/app.js?v=5.3" onerror="if(!this.dataset.retried){this.dataset.retried=1; var s=document.createElement('script'); s.src='public/js/app.js?v=5.3'; document.body.appendChild(s);}" defer></script>
 </body>
 </html>

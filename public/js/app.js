@@ -11,7 +11,8 @@
      ========================================================================== */
   var VALID_PAGES = [
     'home', 'about', 'academics', 'admissions', 'facilities',
-    'achievements', 'gallery', 'contact', 'privacy', 'terms', 'admin'
+    'achievements', 'gallery', 'contact', 'disclosure', 'tc-verify',
+    'privacy', 'terms', 'admin'
   ];
 
   var PAGE_TITLES = {
@@ -23,6 +24,8 @@
     achievements: 'Hall of Fame & Honors | First Step Senior Secondary School',
     gallery: 'Campus Gallery | First Step Senior Secondary School',
     contact: 'Contact & Location | First Step Senior Secondary School',
+    disclosure: 'CBSE Mandatory Public Disclosure | First Step Senior Secondary School',
+    'tc-verify': 'Transfer Certificate Verification | First Step Senior Secondary School',
     privacy: 'Privacy Policy | First Step Senior Secondary School',
     terms: 'Terms & Conditions | First Step Senior Secondary School',
     admin: 'Staff Console | First Step Senior Secondary School'
@@ -33,7 +36,10 @@
     gallery: [],
     achievements: [],
     notices: [],
-    announcement: null
+    announcement: null,
+    disclosure: null,
+    disclosureDocs: [],
+    transferCertificates: []
   };
 
   var heroIndex = 0;
@@ -1165,8 +1171,432 @@
   }
 
   /* ==========================================================================
-     12. Data Hydration
+     12. Data Hydration & Compliance / Calculator Features
      ========================================================================== */
+  function getDefaultDisclosureDocs() {
+    return [
+      { docType: 'Affiliation', title: 'CBSE Affiliation / Extension Certificate', authority: 'Central Board of Secondary Education', validTill: 'Active Session', filePath: null },
+      { docType: 'Society', title: 'Society / Trust Registration Deed', authority: 'Registrar of Societies, M.P.', validTill: 'Permanent', filePath: null },
+      { docType: 'NOC', title: 'State Education No Objection Certificate (NOC)', authority: 'Dept. of School Education, M.P.', validTill: 'Active', filePath: null },
+      { docType: 'Recognition', title: 'RTE Recognition Certificate', authority: 'District Education Officer, Chhindwara', validTill: 'Active', filePath: null },
+      { docType: 'Safety', title: 'Building Safety Certificate (NBC Compliant)', authority: 'Public Works Dept. / Competent Engineer', validTill: 'Active', filePath: null },
+      { docType: 'Safety', title: 'Fire Safety NOC', authority: 'Fire & Emergency Authority, Chhindwara', validTill: 'Active', filePath: null },
+      { docType: 'Sanitation', title: 'Safe Drinking Water & Sanitation Certificate', authority: 'Municipal / Health Authority', validTill: 'Active', filePath: null },
+      { docType: 'Governance', title: 'SMC & Parent-Teacher Association (PTA) List', authority: 'First Step School Management', validTill: 'Session 2026-27', filePath: null }
+    ];
+  }
+
+  function renderDisclosure() {
+    var d = state.disclosure || {};
+    var map = {
+      discAffiliationNo: d.affiliationNo || 'Available at School Office',
+      discSchoolCode: d.schoolCode || 'Available at School Office',
+      discUdiseCode: d.udiseCode || 'Available at School Office',
+      discPrincipalName: d.principalName || 'Principal (M.A., B.Ed.)',
+      discAffiliationPeriod: d.affiliationPeriod || 'Senior Secondary (Nursery to Class XII · CBSE)',
+      discTeachingStaff: d.teachingStaffCount || 'Qualified Wing Faculty',
+      discPassX: d.passXRecent || '100% Pass Record',
+      discPassXii: d.passXiiRecent || '100% Pass Record'
+    };
+    Object.keys(map).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.textContent = map[id];
+    });
+
+    var tbody = document.getElementById('disclosureDocsBody');
+    if (tbody) {
+      var docs = (state.disclosureDocs && state.disclosureDocs.length) ? state.disclosureDocs : getDefaultDisclosureDocs();
+      tbody.innerHTML = docs.map(function (doc, idx) {
+        var actionHtml = doc.filePath
+          ? '<a href="' + esc(doc.filePath) + '" target="_blank" rel="noopener" class="btn btn-primary btn-sm">View Record</a>'
+          : '<span class="notice-cat-badge cat-general">Office Copy</span>';
+        return '<tr>' +
+          '<td>' + (idx + 1) + '</td>' +
+          '<td><strong>' + esc(doc.title) + '</strong></td>' +
+          '<td>' + esc(doc.authority || 'School Office') + '</td>' +
+          '<td>' + esc(doc.validTill || 'Active') + '</td>' +
+          '<td>' + actionHtml + '</td>' +
+        '</tr>';
+      }).join('');
+    }
+  }
+
+  function renderAdminDisclosure() {
+    var d = state.disclosure || {};
+    var fields = {
+      discAffiliationIn: d.affiliationNo || '',
+      discSchoolCodeIn: d.schoolCode || '',
+      discUdiseIn: d.udiseCode || '',
+      discPrincipalIn: d.principalName || '',
+      discPeriodIn: d.affiliationPeriod || '',
+      discStaffIn: d.teachingStaffCount || '',
+      discPassXIn: d.passXRecent || '',
+      discPassXiiIn: d.passXiiRecent || ''
+    };
+    Object.keys(fields).forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.value = fields[id];
+    });
+
+    var listWrap = document.getElementById('disclosureAdminList');
+    if (listWrap) {
+      var docs = state.disclosureDocs || [];
+      listWrap.innerHTML = docs.length
+        ? docs.map(function (doc) {
+            return '<div class="admin-entry-item">' +
+              '<div class="entry-meta"><strong>[' + esc(doc.docType) + '] ' + esc(doc.title) + '</strong><span>' + esc(doc.authority || '') + ' · ' + esc(doc.validTill || '') + (doc.filePath ? ' · File attached' : '') + '</span></div>' +
+              '<button type="button" class="btn-delete-chip" data-del-doc="' + doc.id + '">Delete</button>' +
+            '</div>';
+          }).join('')
+        : '<div style="padding:16px;text-align:center;color:var(--text-muted);">No documents uploaded yet.</div>';
+
+      listWrap.querySelectorAll('[data-del-doc]').forEach(function (b) {
+        b.addEventListener('click', function () {
+          if (!confirm('Remove this disclosure document?')) return;
+          api('/disclosure-docs/' + this.dataset.delDoc, { method: 'DELETE' }).then(function () { loadAllData(true); });
+        });
+      });
+    }
+  }
+
+  function renderAdminTcList() {
+    var wrap = document.getElementById('tcAdminList');
+    if (!wrap) return;
+    var list = state.transferCertificates || [];
+    wrap.innerHTML = list.length
+      ? list.map(function (tc) {
+          return '<div class="admin-entry-item">' +
+            '<div class="entry-meta"><strong>' + esc(tc.tcNumber) + ' — ' + esc(tc.studentName) + ' (' + esc(tc.classLast) + ')</strong><span>Adm: ' + esc(tc.admissionNo) + ' · DOB: ' + esc(tc.dob) + ' · Issued: ' + esc(tc.issueDate) + '</span></div>' +
+            '<button type="button" class="btn-delete-chip" data-del-tc="' + tc.id + '">Delete</button>' +
+          '</div>';
+        }).join('')
+      : '<div style="padding:16px;text-align:center;color:var(--text-muted);">No Transfer Certificates registered yet.</div>';
+
+    wrap.querySelectorAll('[data-del-tc]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        if (!confirm('Delete this Transfer Certificate record?')) return;
+        api('/tc/' + this.dataset.delTc, { method: 'DELETE' }).then(function () { loadAllData(true); });
+      });
+    });
+  }
+
+  var discSaveBtn = document.getElementById('discSaveBtn');
+  if (discSaveBtn) {
+    discSaveBtn.addEventListener('click', function () {
+      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      api('/disclosure', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          affiliationNo: val('discAffiliationIn'),
+          schoolCode: val('discSchoolCodeIn'),
+          udiseCode: val('discUdiseIn'),
+          principalName: val('discPrincipalIn'),
+          affiliationPeriod: val('discPeriodIn'),
+          teachingStaffCount: val('discStaffIn'),
+          passXRecent: val('discPassXIn'),
+          passXiiRecent: val('discPassXiiIn')
+        })
+      }).then(function () {
+        flashAdmin('discStatus', 'Disclosure records updated.', true);
+        loadAllData(true);
+      }).catch(function (err) { flashAdmin('discStatus', err.message, false); });
+    });
+  }
+
+  var docUploadBtn = document.getElementById('docUploadBtn');
+  if (docUploadBtn) {
+    docUploadBtn.addEventListener('click', function () {
+      var titleEl = document.getElementById('docTitleIn');
+      var typeEl = document.getElementById('docTypeIn');
+      var authEl = document.getElementById('docAuthorityIn');
+      var valEl = document.getElementById('docValidIn');
+      var fileEl = document.getElementById('docFileIn');
+      if (!titleEl || !titleEl.value.trim()) { flashAdmin('docStatus', 'Certificate title is required.', false); return; }
+      var fd = new FormData();
+      fd.append('title', titleEl.value.trim());
+      fd.append('docType', typeEl ? typeEl.value : 'Certificate');
+      fd.append('authority', authEl ? authEl.value.trim() : '');
+      fd.append('validTill', valEl ? valEl.value.trim() : '');
+      if (fileEl && fileEl.files[0]) fd.append('file', fileEl.files[0]);
+      apiForm('/disclosure-docs', 'POST', fd).then(function () {
+        flashAdmin('docStatus', 'Disclosure document added.', true);
+        titleEl.value = ''; if (authEl) authEl.value = ''; if (valEl) valEl.value = ''; if (fileEl) fileEl.value = '';
+        loadAllData(true);
+      }).catch(function (err) { flashAdmin('docStatus', err.message, false); });
+    });
+  }
+
+  var tcAddBtn = document.getElementById('tcAddBtn');
+  if (tcAddBtn) {
+    tcAddBtn.addEventListener('click', function () {
+      var val = function (id) { var el = document.getElementById(id); return el ? el.value.trim() : ''; };
+      var payload = {
+        tcNumber: val('tcNumIn'),
+        admissionNo: val('tcAdmIn'),
+        studentName: val('tcNameIn'),
+        fatherName: val('tcFatherIn'),
+        dob: val('tcDobIn'),
+        classLast: val('tcClassIn'),
+        issueDate: val('tcIssueIn'),
+        conduct: val('tcConductIn'),
+        leavingReason: val('tcReasonIn')
+      };
+      if (!payload.tcNumber || !payload.admissionNo || !payload.studentName || !payload.dob || !payload.classLast) {
+        flashAdmin('tcAdminStatus', 'TC Number, Admission No., Student Name, DOB, and Class are required.', false);
+        return;
+      }
+      api('/tc', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      }).then(function () {
+        flashAdmin('tcAdminStatus', 'Transfer Certificate registered.', true);
+        ['tcNumIn', 'tcAdmIn', 'tcNameIn', 'tcFatherIn', 'tcDobIn', 'tcClassIn', 'tcIssueIn', 'tcReasonIn'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.value = '';
+        });
+        loadAllData(true);
+      }).catch(function (err) { flashAdmin('tcAdminStatus', err.message, false); });
+    });
+  }
+
+  /* ==========================================================================
+     Public TC Verification Lookup
+     ========================================================================== */
+  function renderTcVerifiedCard(rec) {
+    var box = document.getElementById('tcVerifyResult');
+    if (!box) return;
+    box.innerHTML = '<div class="tc-verified-card">' +
+      '<div class="tc-verified-banner">' +
+        '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>' +
+        '<span>Transfer Certificate Verified</span>' +
+      '</div>' +
+      '<div class="tc-meta-grid">' +
+        '<div class="tc-meta-cell"><span>TC Number</span><strong>' + esc(rec.tcNumber) + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Admission No.</span><strong>' + esc(rec.admissionNo) + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Student Name</span><strong>' + esc(rec.studentName) + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Father / Guardian</span><strong>' + esc(rec.fatherName || 'On Record') + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Class Last Studied</span><strong>' + esc(rec.classLast) + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Issue Date</span><strong>' + esc(rec.issueDate) + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Conduct</span><strong>' + esc(rec.conduct || 'Good') + '</strong></div>' +
+        '<div class="tc-meta-cell"><span>Reason for Leaving</span><strong>' + esc(rec.leavingReason || 'Completed / Transfer') + '</strong></div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  var tcVerifyForm = document.getElementById('tcVerifyForm');
+  if (tcVerifyForm) {
+    tcVerifyForm.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var tcVal = (document.getElementById('tcSearchInput').value || '').trim();
+      var dobVal = (document.getElementById('tcSearchDob').value || '').trim();
+      var errEl = document.getElementById('tcVerifyError');
+      if (errEl) errEl.classList.remove('show');
+      if (!tcVal || !dobVal) {
+        if (errEl) { errEl.textContent = 'Enter both TC/Admission Number and Date of Birth.'; errEl.classList.add('show'); }
+        return;
+      }
+
+      fetch('/api/tc/verify?tc=' + encodeURIComponent(tcVal) + '&dob=' + encodeURIComponent(dobVal))
+        .then(function (r) {
+          if (!r.ok && r.status !== 404 && r.status !== 400) throw new Error('Static');
+          return r.json().then(function (d) { return { ok: r.ok, data: d }; });
+        })
+        .then(function (res) {
+          if (res.ok && res.data.found) {
+            renderTcVerifiedCard(res.data.record);
+          } else {
+            if (errEl) { errEl.textContent = (res.data && res.data.error) || 'No matching record found.'; errEl.classList.add('show'); }
+          }
+        })
+        .catch(function () {
+          // Static hosting fallback (GitHub Pages sample support)
+          var upper = tcVal.toUpperCase();
+          if ((upper === 'TC-2026-DEMO' || upper === 'FSS-1042') && dobVal === '2011-05-14') {
+            renderTcVerifiedCard({
+              tcNumber: 'TC-2026-DEMO',
+              admissionNo: 'FSS-1042',
+              studentName: 'Aarav Sharma (Sample Record)',
+              fatherName: 'Rajesh Sharma',
+              classLast: 'Class 10',
+              issueDate: '2026-04-15',
+              leavingReason: 'Board Passed & Higher Studies (Sample)',
+              conduct: 'Good & Exemplary'
+            });
+          } else if (errEl) {
+            errEl.textContent = 'Live database lookup requires the active portal server, or try TC-2026-DEMO (DOB 2011-05-14) in preview mode.';
+            errEl.classList.add('show');
+          }
+        });
+    });
+  }
+
+  var tcTryDemoBtn = document.getElementById('tcTryDemoBtn');
+  if (tcTryDemoBtn) {
+    tcTryDemoBtn.addEventListener('click', function () {
+      var noIn = document.getElementById('tcSearchInput');
+      var dobIn = document.getElementById('tcSearchDob');
+      if (noIn) noIn.value = 'TC-2026-DEMO';
+      if (dobIn) dobIn.value = '2011-05-14';
+      if (tcVerifyForm) tcVerifyForm.dispatchEvent(new Event('submit', { cancelable: true }));
+    });
+  }
+
+  /* ==========================================================================
+     NEP 2020 Age Eligibility & Fee Estimator Calculators
+     ========================================================================== */
+  function updateNepAgeResult() {
+    var dobIn = document.getElementById('nepDobInput');
+    var sessIn = document.getElementById('nepSessionSelect');
+    var box = document.getElementById('nepResultBox');
+    if (!dobIn || !sessIn || !box) return;
+    if (!dobIn.value) {
+      box.innerHTML = '<span class="calc-placeholder">Select a Date of Birth above to view exact age and eligible class.</span>';
+      return;
+    }
+
+    var dob = new Date(dobIn.value + 'T00:00:00');
+    var year = parseInt(sessIn.value, 10) || 2026;
+    var cutoff = new Date(year, 2, 31); // March 31
+    if (isNaN(dob.getTime()) || dob > cutoff) {
+      box.innerHTML = '<div class="calc-age-summary"><strong>Invalid Date</strong><span class="calc-eligible-pill warn">Check DOB</span></div><p style="font-size:0.88rem;color:var(--text-muted);">Date of birth cannot be after March 31, ' + year + '.</p>';
+      return;
+    }
+
+    var y = cutoff.getFullYear() - dob.getFullYear();
+    var m = cutoff.getMonth() - dob.getMonth();
+    var d = cutoff.getDate() - dob.getDate();
+    if (d < 0) {
+      m -= 1;
+      var prevDays = new Date(cutoff.getFullYear(), cutoff.getMonth(), 0).getDate();
+      d += prevDays;
+    }
+    if (m < 0) {
+      y -= 1;
+      m += 12;
+    }
+
+    var recClass = '';
+    var recSelectVal = '';
+    var pillCls = 'calc-eligible-pill';
+    var note = '';
+    if (y < 3) {
+      recClass = 'Below Nursery Age';
+      pillCls += ' warn';
+      note = 'Under NEP 2020, minimum age for Nursery entry is 3+ years as of 31 March ' + year + '.';
+    } else if (y === 3) {
+      recClass = 'Nursery';
+      recSelectVal = 'Nursery';
+      note = 'Meets NEP 2020 Foundational Year 1 norm (3+ years as on March 31).';
+    } else if (y === 4) {
+      recClass = 'LKG';
+      recSelectVal = 'LKG';
+      note = 'Meets NEP 2020 Foundational Year 2 norm (4+ years as on March 31).';
+    } else if (y === 5) {
+      recClass = 'UKG';
+      recSelectVal = 'UKG';
+      note = 'Meets NEP 2020 Foundational Year 3 norm (5+ years as on March 31).';
+    } else if (y === 6) {
+      recClass = 'Class 1';
+      recSelectVal = '1';
+      note = 'Meets CBSE/NEP 2020 mandatory 6+ age rule for Class 1 admission.';
+    } else if (y <= 17) {
+      var grade = Math.min(12, y - 5);
+      recClass = 'Class ' + grade;
+      recSelectVal = String(grade);
+      note = 'Indicative grade placement (subject to Transfer Certificate and previous report card).';
+    } else {
+      recClass = 'Consult School Office';
+      pillCls += ' warn';
+      note = 'For senior age exceptions, please speak directly with the Admissions Counselor.';
+    }
+
+    box.innerHTML = '<div class="calc-age-summary">' +
+      '<strong>' + y + ' Yrs, ' + m + ' Mos, ' + d + ' Days</strong>' +
+      '<span class="' + pillCls + '">' + esc(recClass) + '</span>' +
+    '</div>' +
+    '<p style="font-size:0.88rem;color:var(--text-body);margin-bottom:' + (recSelectVal ? '12px' : '0') + ';">' + esc(note) + '</p>' +
+    (recSelectVal ? '<button type="button" class="btn btn-primary btn-sm nep-apply-class-btn">Apply for ' + esc(recClass) + ' ↑</button>' : '');
+
+    var applyBtn = box.querySelector('.nep-apply-class-btn');
+    if (applyBtn) {
+      applyBtn.addEventListener('click', function () {
+        var clsSel = document.getElementById('ad_class');
+        if (clsSel) clsSel.value = recSelectVal;
+        var form = document.getElementById('admissionForm');
+        if (form) form.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+      });
+    }
+  }
+
+  var nepDobEl = document.getElementById('nepDobInput');
+  var nepSessEl = document.getElementById('nepSessionSelect');
+  if (nepDobEl) nepDobEl.addEventListener('change', updateNepAgeResult);
+  if (nepSessEl) nepSessEl.addEventListener('change', updateNepAgeResult);
+
+  var FEE_SLABS = {
+    pre: { label: 'Nursery', tuitionQ: 6600, activityQ: 1400, name: 'Pre-Primary (Nursery – UKG)' },
+    primary: { label: '1', tuitionQ: 7500, activityQ: 1650, name: 'Primary (Classes 1 – 5)' },
+    middle: { label: '6', tuitionQ: 8700, activityQ: 1950, name: 'Middle Wing (Classes 6 – 8)' },
+    sec: { label: '9', tuitionQ: 10200, activityQ: 2400, name: 'Secondary (Classes 9 – 10)' },
+    sr_comm: { label: '11', tuitionQ: 11400, activityQ: 2700, name: 'Sr. Secondary (11–12 Commerce)' },
+    sr_sci: { label: '11', tuitionQ: 12300, activityQ: 3300, name: 'Sr. Secondary (11–12 Science)' }
+  };
+  var BUS_FEES_Q = { none: 0, zone1: 2700, zone2: 3900 };
+
+  function formatInr(num) {
+    return '₹' + Math.round(num).toLocaleString('en-IN');
+  }
+
+  function renderFeeEstimate() {
+    var gradeEl = document.getElementById('feeGradeSelect');
+    var freqEl = document.getElementById('feeFreqSelect');
+    var busEl = document.getElementById('feeTransportSelect');
+    var box = document.getElementById('feeSummaryBox');
+    if (!gradeEl || !freqEl || !busEl || !box) return;
+
+    var slab = FEE_SLABS[gradeEl.value] || FEE_SLABS.pre;
+    var busQ = BUS_FEES_Q[busEl.value] || 0;
+    var mult = freqEl.value === 'annual' ? 4 : (freqEl.value === 'monthly' ? (1 / 3) : 1);
+    var freqText = freqEl.value === 'annual' ? 'Annual' : (freqEl.value === 'monthly' ? 'Monthly Avg' : 'Quarterly');
+
+    var tFee = slab.tuitionQ * mult;
+    var aFee = slab.activityQ * mult;
+    var bFee = busQ * mult;
+    var total = tFee + aFee + bFee;
+
+    box.innerHTML =
+      '<div class="fee-line"><span>Tuition Component (' + freqText + ')</span><span>' + formatInr(tFee) + '</span></div>' +
+      '<div class="fee-line"><span>Computer Lab, Smart Class &amp; Activity</span><span>' + formatInr(aFee) + '</span></div>' +
+      '<div class="fee-line"><span>School Bus Transport</span><span>' + (bFee > 0 ? formatInr(bFee) : 'Not Selected') + '</span></div>' +
+      '<div class="fee-line"><span>Estimated ' + freqText + ' Total</span><span>' + formatInr(total) + '</span></div>';
+  }
+
+  ['feeGradeSelect', 'feeFreqSelect', 'feeTransportSelect'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('change', renderFeeEstimate);
+  });
+  renderFeeEstimate();
+
+  var feePrefillBtn = document.getElementById('feePrefillBtn');
+  if (feePrefillBtn) {
+    feePrefillBtn.addEventListener('click', function () {
+      var gradeEl = document.getElementById('feeGradeSelect');
+      var busEl = document.getElementById('feeTransportSelect');
+      var clsSel = document.getElementById('ad_class');
+      var msgEl = document.getElementById('ad_msg');
+      var slab = gradeEl ? (FEE_SLABS[gradeEl.value] || FEE_SLABS.pre) : FEE_SLABS.pre;
+      if (clsSel) clsSel.value = slab.label;
+      if (msgEl && busEl) {
+        var busLabel = busEl.options[busEl.selectedIndex].text;
+        msgEl.value = 'Enquiring for ' + slab.name + ' · Transport: ' + busLabel;
+      }
+      var form = document.getElementById('admissionForm');
+      if (form) form.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'center' });
+    });
+  }
+
   function loadAllData(includeAdmin) {
     return api('/public/all').then(function (data) {
       state.banners = data.banners || [];
@@ -1174,12 +1604,15 @@
       state.achievements = data.achievements || [];
       state.notices = data.notices || [];
       state.announcement = data.announcement || null;
+      state.disclosure = data.disclosure || null;
+      state.disclosureDocs = data.disclosureDocs || [];
 
       renderUrgentRibbon();
       renderHeroSlider();
       renderNotices();
       renderAchievements();
       renderGallery();
+      renderDisclosure();
 
       if (includeAdmin) {
         renderAdminAnnouncement();
@@ -1187,10 +1620,13 @@
         renderAdminBanners();
         renderAdminGallery();
         renderAdminAchievements();
+        renderAdminDisclosure();
 
-        return Promise.all([api('/admissions'), api('/messages')]).then(function (res) {
+        return Promise.all([api('/admissions'), api('/messages'), api('/tc')]).then(function (res) {
           renderAdminInquiries(res[0], res[1]);
-        }).catch(function (e) { console.warn('Admin inquiries:', e); });
+          state.transferCertificates = res[2] || [];
+          renderAdminTcList();
+        }).catch(function (e) { console.warn('Admin data:', e); });
       }
     }).catch(function (err) {
       console.warn('Public API hydration fallback:', err);
@@ -1212,6 +1648,7 @@
       renderNotices();
       renderAchievements();
       renderGallery();
+      renderDisclosure();
     });
   }
 
