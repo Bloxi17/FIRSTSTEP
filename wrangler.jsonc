@@ -1,0 +1,40 @@
+{
+  "$schema": "./node_modules/wrangler/config-schema.json",
+  "name": "firststep-school",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-11-30",
+  "compatibility_flags": ["nodejs_compat"],
+  "observability": {
+    "enabled": true,
+    "logs": {
+      "enabled": true,
+      "head_sampling_rate": 1
+    },
+    "traces": {
+      "enabled": true,
+      "head_sampling_rate": 0.1
+    }
+  },
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/uploads/*"]
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "firststep-db",
+      "database_id": "afbbc5d0-f81c-459c-afdc-1a396212d8f7",
+      "migrations_dir": "migrations"
+    }
+  ]
+  // Once you enable R2 in Cloudflare Dashboard and run `npx wrangler r2 bucket create firststep-media`,
+  // uncomment this block and redeploy for 10 GB/month object storage on larger photos/videos/PDFs:
+  // ,
+  // "r2_buckets": [
+  //   {
+  //     "binding": "MEDIA_BUCKET",
+  //     "bucket_name": "firststep-media"
+  //   }
+  // ]
+}

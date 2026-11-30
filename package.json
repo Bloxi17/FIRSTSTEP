@@ -1,4 +1,4 @@
-﻿{
+{
   "name": "first-step-school-website",
   "version": "1.0.0",
   "description": "First Step Senior Secondary School, Chhindwara",
@@ -6,11 +6,16 @@
   "scripts": {
     "start": "node server.js",
     "dev": "node server.js",
-    "set-password": "node scripts/set-admin-password.js"
+    "set-password": "node scripts/set-admin-password.js",
+    "cf:types": "wrangler types",
+    "cf:dev": "wrangler dev",
+    "cf:migrate:local": "wrangler d1 migrations apply firststep-db --local",
+    "cf:migrate:remote": "wrangler d1 migrations apply firststep-db --remote",
+    "cf:deploy": "wrangler deploy"
   },
   "dependencies": {
-    "better-sqlite3": "^11.3.0",
     "bcryptjs": "^2.4.3",
+    "better-sqlite3": "^11.3.0",
     "cookie-parser": "^1.4.6",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
@@ -21,5 +26,8 @@
   },
   "engines": {
     "node": "20.x"
+  },
+  "devDependencies": {
+    "wrangler": "^4.169.1"
   }
 }
